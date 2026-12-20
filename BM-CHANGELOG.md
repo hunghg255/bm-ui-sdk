@@ -3,7 +3,24 @@
 Changes this fork makes on top of upstream UI SDK. Upstream's own changes are in
 `packages/*/CHANGELOG.md`. Versions are `<upstream version>-bm.<n>`.
 
-## 0.1.0-beta.24-bm.1 (unreleased)
+## 0.1.0-beta.24-bm.2
+
+### Fixes
+
+Found by model checking with [tla-ts](https://github.com/aidenybai/tla-ts),
+each kept as a regression test:
+
+- **Dialog, Drawer**: a nested dialog unmounted while open now leaves its
+  parent's stack, so the parent loses `data-nested-open` and
+  `--dialog-stack`.
+- **Listbox, selection**: Shift+Space or Shift+click after the anchor item
+  left the list selects from the item pressed. It used to select nothing.
+- **`createGridFocus`**: when the active cell's row or column is removed, the
+  first allowed cell takes the tab stop. The grid used to have none.
+- **`createRovingFocus`**: setting the stop back to `null` after the item that
+  claimed it left now finds a stop again.
+
+## 0.1.0-beta.24-bm.1
 
 Based on upstream `0.1.0-beta.24` (`8285d344`).
 
@@ -26,17 +43,6 @@ Based on upstream `0.1.0-beta.24` (`8285d344`).
 
 - **Checkbox, Switch**: an author's `tabIndex` now reaches the control. Upstream
   always set `tabindex="0"`.
-- Found by model checking with [tla-ts](https://github.com/aidenybai/tla-ts),
-  each kept as a regression test:
-  - **Dialog, Drawer**: a nested dialog unmounted while open now leaves its
-    parent's stack, so the parent loses `data-nested-open` and
-    `--dialog-stack`.
-  - **Listbox, selection**: Shift+Space or Shift+click after the anchor item
-    left the list selects from the item pressed. It used to select nothing.
-  - **`createGridFocus`**: when the active cell's row or column is removed, the
-    first allowed cell takes the tab stop. The grid used to have none.
-  - **`createRovingFocus`**: setting the stop back to `null` after the item that
-    claimed it left now finds a stop again.
 
 ### Fork
 
