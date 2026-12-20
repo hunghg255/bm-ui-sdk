@@ -13,6 +13,7 @@ import {
   FieldContext,
   type FieldContextValue,
   useJoinField,
+  withTabIndex,
   type ButtonControlProps,
 } from "./field-context"
 import {
@@ -52,6 +53,7 @@ function Checkbox({
   name,
   render,
   hiddenInput,
+  tabIndex,
   ...props
 }: Omit<CheckboxOptions, "group"> &
   ButtonControlProps<CheckboxState> & {
@@ -90,7 +92,7 @@ function Checkbox({
       render={controlRender(
         fieldControl,
         "button",
-        render,
+        withTabIndex("button", render, tabIndex),
         withInput ? <CheckboxInput /> : undefined
       )}
     />

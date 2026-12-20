@@ -124,6 +124,25 @@ function controlRender<State>(
   }
 }
 
+/**
+ * `render` with the author's `tabIndex` over the part's own, for a control
+ * whose part always sets one, like a checkbox's `tabindex="0"`.
+ * bm-ui-sdk: upstream drops the author's `tabIndex` there.
+ */
+function withTabIndex<State>(
+  tag: string,
+  render: RenderProp<State> | undefined,
+  tabIndex: number | undefined
+): RenderProp<State> | undefined {
+  if (tabIndex === undefined) {
+    return render
+  }
+  return (props: Record<string, any>, state: State) =>
+    typeof render === "function"
+      ? render({ ...props, tabIndex }, state)
+      : renderElement(tag, { ...props, tabIndex }, render, state)
+}
+
 // Props a button takes that mean something else on a checkbox or a switch.
 type ButtonControlProps<State> = Omit<
   PartProps<"button", State>,
@@ -150,4 +169,5 @@ export {
   useFieldControl,
   useFieldControlId,
   useJoinField,
+  withTabIndex,
 }

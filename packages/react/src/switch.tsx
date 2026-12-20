@@ -6,6 +6,7 @@ import {
 import {
   controlRender,
   useFieldControl,
+  withTabIndex,
   type ButtonControlProps,
 } from "./field-context"
 import { createParts, usePart } from "./use-primitive"
@@ -26,6 +27,7 @@ function Switch({
   name,
   render,
   hiddenInput,
+  tabIndex,
   ...props
 }: SwitchOptions &
   ButtonControlProps<SwitchState> & {
@@ -56,7 +58,7 @@ function Switch({
       render={controlRender(
         field,
         "button",
-        render,
+        withTabIndex("button", render, tabIndex),
         withInput ? <SwitchInput /> : undefined
       )}
     />
