@@ -18,7 +18,9 @@ function call(run, cmd, args, options) {
     : run(cmd, args, options)
 }
 
-export const spawnSync = (cmd, args = [], options = {}) =>
+const spawnSync = (cmd, args = [], options = {}) =>
   call(nodeSpawnSync, cmd, args, options)
-export const execFileSync = (cmd, args = [], options = {}) =>
+const execFileSync = (cmd, args = [], options = {}) =>
   call(nodeExecFileSync, cmd, args, options)
+
+export { execFileSync, spawnSync }

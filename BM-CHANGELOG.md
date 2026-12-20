@@ -3,6 +3,21 @@
 Changes this fork makes on top of upstream UI SDK. Upstream's own changes are in
 `packages/*/CHANGELOG.md`. Versions are `<upstream version>-bm.<n>`.
 
+## 0.1.0-beta.24-bm.3
+
+### Performance
+
+Measured in bm-ui on a Select with 20,000 options (production build, Chromium):
+
+- **Select, Combobox, Autocomplete, Listbox** with data `items`: the first open
+  of a big list is about 4× faster. Each item's entry is a class instance, not
+  an object literal with its own `disabled` getter, and the key → entry map is
+  built only once lookups get frequent (a few lookups scan the list). The first
+  open of the 20,000 options went from about 310 ms to about 75 ms of script.
+- **`count()` and the empty state**: the match count is cached per list, so
+  parts that read it on every render no longer walk all items each time.
+  Typing in the 20,000-option Select no longer makes long tasks.
+
 ## 0.1.0-beta.24-bm.2
 
 ### Fixes

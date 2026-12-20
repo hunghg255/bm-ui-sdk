@@ -307,7 +307,9 @@ function createListboxEngine(
   type DataMemo = {
     data: ListData<unknown>
     flat: ListEntry[]
-    byKey: Map<string, ListEntry>
+    // Built on demand: see entryByKey.
+    byKey?: Map<string, ListEntry>
+    lookups: number
   }
   let dataMemo: DataMemo | undefined
   let emptyMemo: DataMemo | undefined
@@ -331,25 +333,35 @@ function createListboxEngine(
         list: ListEntry[]
       }
     | undefined
+  let countMemo: { list: ListEntry[]; count: number } | undefined
   let labelsVersion = 0
   // Counts items mounting and leaving, so the listing knows when to look again.
   let mountsVersion = 0
 
   // A data item is disabled by its data, or by its rendered item's own prop.
-  const toLiveEntry = (item: ListItem<unknown>, group?: string) => {
-    const key = config.toKey(item.value)
-    const baseDisabled = !!item.disabled
-    return {
-      key,
-      value: item.value,
-      label: item.label,
-      keywords: item.keywords,
-      get disabled() {
-        return baseDisabled || !!registry.get(key)?.meta().disabled
-      },
-      group,
+  // A class, since a literal with its own getter costs a closure and a slow
+  // object per item, 20,000 of them for a big list.
+  class LiveEntry implements ListEntry {
+    key: string
+    value: unknown
+    label: string
+    keywords: string[] | undefined
+    group: string | undefined
+    #disabled: boolean
+    constructor(item: ListItem<unknown>, group: string | undefined) {
+      this.key = config.toKey(item.value)
+      this.value = item.value
+      this.label = item.label
+      this.keywords = item.keywords
+      this.group = group
+      this.#disabled = !!item.disabled
+    }
+    get disabled() {
+      return this.#disabled || !!registry.get(this.key)?.meta().disabled
     }
   }
+  const toLiveEntry = (item: ListItem<unknown>, group?: string) =>
+    new LiveEntry(item, group)
 
   function flatten(items: ListData<unknown>) {
     const flat: ListEntry[] = []
@@ -378,16 +390,35 @@ function createListboxEngine(
     if (memo?.data === items) {
       return memo
     }
-    const flat = flatten(items)
-    const byKey = new Map<string, ListEntry>()
-    for (let index = 0; index < flat.length; index++) {
-      byKey.set(flat[index].key, flat[index])
-    }
     return {
       data: items,
-      flat,
-      byKey,
+      flat: flatten(items),
+      lookups: 0,
     }
+  }
+
+  // An entry by key. Opening a list of 20,000 items looks up a handful of
+  // keys, like the chosen one; a Map of every key costs more than scanning
+  // for those. Scans until lookups get frequent, then builds the Map.
+  const SCANS_BEFORE_MAP = 16
+  function entryByKey(memo: DataMemo, key: string) {
+    if (!memo.byKey && ++memo.lookups > SCANS_BEFORE_MAP) {
+      const byKey = new Map<string, ListEntry>()
+      for (let index = 0; index < memo.flat.length; index++) {
+        byKey.set(memo.flat[index].key, memo.flat[index])
+      }
+      memo.byKey = byKey
+    }
+    if (memo.byKey) {
+      return memo.byKey.get(key)
+    }
+    // From the end, so a repeated key finds its last entry, as the Map does.
+    for (let index = memo.flat.length - 1; index >= 0; index--) {
+      if (memo.flat[index].key === key) {
+        return memo.flat[index]
+      }
+    }
+    return undefined
   }
 
   let indexedList: ListEntry[] | undefined
@@ -429,7 +460,13 @@ function createListboxEngine(
 
   // A data item by key, among the items and the ones shown while the query is empty.
   function dataEntry(key: string) {
-    return data()?.byKey.get(key) ?? emptySource()?.byKey.get(key)
+    const items = data()
+    const fromItems = items && entryByKey(items, key)
+    if (fromItems) {
+      return fromItems
+    }
+    const empty = emptySource()
+    return empty && entryByKey(empty, key)
   }
 
   // The data to render: the items that match the current query, or the ones
@@ -1204,12 +1241,19 @@ function createListboxEngine(
     },
     // How many items match, leaving out pinned entries like a create option.
     count() {
+      // Read many times a render, like by each part's empty state: count a
+      // list once, since entries() hands back the same list until it changes.
+      const list = entries()
+      if (countMemo?.list === list) {
+        return countMemo.count
+      }
       let count = 0
-      for (const entry of entries()) {
-        if (!entry.pinned) {
+      for (let index = 0; index < list.length; index++) {
+        if (!list[index].pinned) {
           count++
         }
       }
+      countMemo = { list, count }
       return count
     },
     // Whether any item of a composed group matches.
