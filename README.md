@@ -1,6 +1,8 @@
 > **bm-ui-sdk** is a fork of [UI SDK](https://github.com/vercel-labs/ui), published as
 > `@bm-ui-sdk/core` and `@bm-ui-sdk/react` for [bm-ui](https://github.com/BM-Hospital/bm-ui).
 > It is based on upstream `0.1.0-beta.24` (commit `8285d344`, tag `sdk-v0.1.0-beta.24`).
+> Only core and React are kept: the Vue, Svelte, Solid, Web Components and Angular
+> adapters below are upstream's and aren't in this repository.
 > See [UPSTREAM.md](./UPSTREAM.md) for syncing and publishing, and
 > [BM-CHANGELOG.md](./BM-CHANGELOG.md) for what we changed. Not affiliated with Vercel.
 

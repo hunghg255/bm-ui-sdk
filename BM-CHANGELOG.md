@@ -30,6 +30,13 @@ Based on upstream `0.1.0-beta.24` (`8285d344`).
 
 ### Fork
 
+- **Core and React only.** The Vue, Svelte, Solid, Web Components and Angular
+  adapters are removed, with their examples, playground fixtures, docs pages,
+  specs and tooling (Angular compiler, Nuxt, vue-tsc, svelte-check, ESLint).
+  `pnpm install` drops 106 packages. The React and core packages are unchanged:
+  same files, same exports, same docs apart from behaviors that only web
+  components had.
+
 - Packed as `@bm-ui-sdk/core` and `@bm-ui-sdk/react` by `scripts/bm/pack.mjs`;
   the sources still import `@ui-sdk/*`.
 - Build: tsdown 0.23 + Rolldown 1.5 for core, react, vue and web, with
@@ -37,5 +44,5 @@ Based on upstream `0.1.0-beta.24` (`8285d344`).
   core 12.6 → 3.7 s, react 13.8 → 2.9 s, vue 16.5 → 4.9 s, web 11.6 → 2.6 s.
   Same files, same exports, same "use client" placement.
 - Tooling: Vite 8.4.4, Rolldown 1.5.1, TypeScript 7.1.2; oxlint replaces ESLint
-  for React and Solid (ESLint stays for Vue and Svelte), oxfmt replaces Prettier.
+  and oxfmt replaces Prettier.
 - Removed the upstream-only workflows (release, nightly, weekly, scheduled issue) and Dependabot.

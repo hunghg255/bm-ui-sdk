@@ -67,13 +67,14 @@ renamed. Files we only add (`UPSTREAM.md`, `BM-CHANGELOG.md`, `NOTICE`,
 
 ## Tooling that differs from upstream
 
-|                                        | Upstream                                                       | bm-ui-sdk                                                                                                                                      |
-| -------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Build of core, react, vue, web         | esbuild (`scripts/build/transpile.mjs`) + tsc 5.9 declarations | tsdown 0.23 on Rolldown 1.5 (`scripts/build/tsdown-build.mjs`), declarations from TypeScript 7.1                                               |
-| Build of solid, svelte, angular        | esbuild + babel, svelte-package, ng-packagr                    | unchanged                                                                                                                                      |
-| TypeScript 7 (typecheck, declarations) | 7.0                                                            | 7.1.2 (`typescript7` in `pnpm-workspace.yaml`); react's `typescript` is 7.1 too (`catalog:ts7`)                                                |
-| Lint                                   | ESLint for every framework                                     | oxlint (`.oxlintrc.json`) for React and Solid, loading the same ESLint plugins; ESLint only for `.vue` and `.svelte`, which oxlint can't parse |
-| Format                                 | Prettier                                                       | oxfmt (`.oxfmtrc.json`, `htmlWhitespaceSensitivity: "strict"` so template text keeps its whitespace)                                           |
+|                                        | Upstream                                                       | bm-ui-sdk                                                                                                                               |
+| -------------------------------------- | -------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
+| Packages                               | core, react, vue, svelte, solid, web, angular                  | **core and react only**                                                                                                                 |
+| Build                                  | esbuild (`scripts/build/transpile.mjs`) + tsc 5.9 declarations | tsdown 0.23 on Rolldown 1.5 (`scripts/build/tsdown-build.mjs`), declarations from TypeScript 7.1                                        |
+| TypeScript 7 (typecheck, declarations) | 7.0                                                            | 7.1.2 (`typescript7` in `pnpm-workspace.yaml`); react's `typescript` is 7.1 too (`catalog:ts7`)                                         |
+| Lint                                   | ESLint                                                         | oxlint (`.oxlintrc.json`), loading eslint-plugin-react-hooks' compiler rules; `curly` replaces `scripts/check-braces.mjs`               |
+| Format                                 | Prettier                                                       | oxfmt (`.oxfmtrc.json`)                                                                                                                 |
+| Docs site                              | ui-sdk.dev, every framework                                    | `apps/docs` kept only to generate the Markdown docs core and react ship (`pnpm docs:packages`); its e2e suite (`tests/docs`) is removed |
 
 Why the tsdown options are what they are (`tsdown-build.mjs`):
 
@@ -91,11 +92,18 @@ When syncing:
 
 - A conflict in a file that only differs by formatting: take upstream's
   version, then run `pnpm format:write`.
-- Upstream's `scripts/build/transpile.mjs` and `declarations.mjs` changes still
-  matter for solid and the Nuxt module; mirror build changes for the other
-  packages into `tsdown-build.mjs`.
-- New ESLint rules or suppressions upstream for React or Solid files go into
+- Files upstream changed that we deleted (the other adapters, their examples,
+  fixtures and docs pages, `tests/docs`, `tests/browser-build`): keep them
+  deleted (`git rm` them while resolving the merge).
+- A new spec or fixture for another framework only: delete it too. A shared
+  spec stays; it skips what React has no fixture for.
+- Mirror upstream build changes (`transpile.mjs`, `declarations.mjs`) into
+  `tsdown-build.mjs`.
+- New ESLint rules or suppressions upstream for React files go into
   `.oxlintrc.json` (per-file `"off"` overrides for suppressions).
+- Framework lists in scripts are cut to React and marked `bm-ui-sdk:`
+  (`check-code`, `check-coverage`, `public-exports`, `size`, `affected-specs`,
+  `expert-scope`, `tests/playwright.config.ts`, `apps/docs/lib/frameworks.ts`).
 
 ## Checks
 
