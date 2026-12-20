@@ -31,8 +31,8 @@ fork under upstream's names, as bm-ui does:
 ```json
 {
   "dependencies": {
-    "@ui-sdk/core": "npm:bm-ui-sdk-core@0.1.0-beta.24-bm.1",
-    "@ui-sdk/react": "npm:bm-ui-sdk-react@0.1.0-beta.24-bm.1"
+    "@ui-sdk/core": "npm:bm-ui-sdk-core@0.1.0-beta.24-bm.2",
+    "@ui-sdk/react": "npm:bm-ui-sdk-react@0.1.0-beta.24-bm.2"
   }
 }
 ```
