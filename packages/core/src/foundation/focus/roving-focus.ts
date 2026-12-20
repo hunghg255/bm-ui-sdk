@@ -285,6 +285,11 @@ function createRovingFocus<State extends object, Props = any>(
       stop = store.get()[key]
       if (stop === null && was !== null && !moving) {
         remembered = null
+        // Start over where the rules put the stop now: the item that claimed
+        // it before any bound may be gone, leaving no stop at all.
+        if (order.size()) {
+          queue(false)
+        }
       }
       if (stop === was && order.size()) {
         queue(false)
