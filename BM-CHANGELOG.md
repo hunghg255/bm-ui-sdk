@@ -23,4 +23,4 @@ Based on upstream `0.1.0-beta.24` (`8285d344`).
 ### Fork
 - Packed as `@bm-ui-sdk/core` and `@bm-ui-sdk/react` by `scripts/bm/pack.mjs`;
   the sources still import `@ui-sdk/*`.
-- Removed the upstream-only workflows (release, nightly, weekly, scheduled issue).
+- Removed the upstream-only workflows (release, nightly, weekly, scheduled issue) and Dependabot.
