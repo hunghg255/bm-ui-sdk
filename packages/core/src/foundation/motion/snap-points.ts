@@ -10,7 +10,11 @@
  * @stable
  */
 type SnapPoint =
-  number | `${number}px` | `${number}rem` | `${number}%` | "content"
+  | number
+  | `${number}px`
+  | `${number}rem`
+  | `${number}%`
+  | "content"
 
 /** A snap point resolved to an extent. Points within 1px of each other share one entry. */
 type ResolvedSnapPoint = {

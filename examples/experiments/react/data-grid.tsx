@@ -35,7 +35,9 @@ type DataGridSort = {
 
 type DataGridRowsChangeReason = "cell-edit" | "imperative"
 type DataGridSelectedChangeReason =
-  "item-press" | "list-navigation" | "imperative"
+  | "item-press"
+  | "list-navigation"
+  | "imperative"
 
 type DataGridOptions = {
   columns: DataGridColumn[]

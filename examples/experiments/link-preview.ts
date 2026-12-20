@@ -18,7 +18,9 @@ type LinkPreviewOpenChangeReason =
   | "imperative"
 
 type LinkPreviewPayloadChangeReason =
-  "trigger-hover" | "trigger-focus" | "imperative"
+  | "trigger-hover"
+  | "trigger-focus"
+  | "imperative"
 
 type LinkPreviewPage = {
   title: string

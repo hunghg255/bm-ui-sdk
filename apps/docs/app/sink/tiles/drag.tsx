@@ -134,10 +134,7 @@ const sidebarLimits = (room: number) =>
     ? { min: 112, max: clamp(room - 132, 128, 190) }
     : { min: 168, max: clamp(room - 236, 200, 300) }
 
-const widthAt = (
-  pointer: number,
-  { min, max }: { min: number; max: number }
-) =>
+const widthAt = (pointer: number, { min, max }: { min: number; max: number }) =>
   pointer >= min
     ? {
         value: Math.min(max, Math.round(pointer)),
@@ -1076,7 +1073,8 @@ function TimelineDemo() {
       onValueChange={(next, details) => {
         const value = next as number
         const event = details.event as
-          (KeyboardEvent & PointerEvent) | undefined
+          | (KeyboardEvent & PointerEvent)
+          | undefined
         const free = !!(event?.metaKey || event?.ctrlKey)
         const move =
           details.reason === "step-key" && event ? stepFromKey(event) : null

@@ -5,7 +5,14 @@ export type TileSize = "s" | "wide" | "tall" | "large"
 
 /** The tile's ground. Demos read `--tile-*` variables, so they work on every tone. */
 export type TileTone =
-  "white" | "paper" | "ink" | "blueprint" | "signal" | "sage" | "sky" | "butter"
+  | "white"
+  | "paper"
+  | "ink"
+  | "blueprint"
+  | "signal"
+  | "sage"
+  | "sky"
+  | "butter"
 
 export type Tile = {
   /** Unique, kebab-case, prefixed by its file, like "forms-plan-picker". */

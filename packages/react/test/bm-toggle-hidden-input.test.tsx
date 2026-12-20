@@ -27,7 +27,9 @@ test("a nameless checkbox or switch renders no hidden input", async () => {
     </>
   )
   expect(inputs(root)).toBe(0)
-  expect(root.querySelectorAll('[role="checkbox"],[role="switch"]').length).toBe(2)
+  expect(
+    root.querySelectorAll('[role="checkbox"],[role="switch"]').length
+  ).toBe(2)
 })
 
 test("name, required, form, a group or hiddenInput render it", async () => {
@@ -47,11 +49,15 @@ test("name, required, form, a group or hiddenInput render it", async () => {
       <Checkbox value="x" aria-label="X" />
     </CheckboxGroup>
   )
-  expect(group.querySelectorAll('input[type="checkbox"]').length).toBeGreaterThan(0)
+  expect(
+    group.querySelectorAll('input[type="checkbox"]').length
+  ).toBeGreaterThan(0)
 })
 
 test("hiddenInput={false} drops it even with a name", async () => {
-  const root = await mount(<Checkbox aria-label="A" name="a" hiddenInput={false} />)
+  const root = await mount(
+    <Checkbox aria-label="A" name="a" hiddenInput={false} />
+  )
   expect(inputs(root)).toBe(0)
 })
 

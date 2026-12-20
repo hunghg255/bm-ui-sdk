@@ -49,9 +49,7 @@ const selected = ref(["hollis"])
     "
   >
     <table>
-      <caption data-slot="visually-hidden">
-        Team members
-      </caption>
+      <caption data-slot="visually-hidden"> Team members </caption>
       <thead>
         <tr>
           <th>

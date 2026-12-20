@@ -92,7 +92,10 @@ type PopoverDismissReason = Extract<
  * @stable
  */
 type PopoverPayloadChangeReason =
-  "trigger-press" | "trigger-hover" | "shortcut" | "imperative"
+  | "trigger-press"
+  | "trigger-hover"
+  | "shortcut"
+  | "imperative"
 
 /**
  * Opens, closes and inspects a popover from outside it: a toolbar, a hotkey,

@@ -992,14 +992,16 @@ function indicatorEntry(api: MenuApi, props: IndicatorProps) {
     return props.itemKey
   }
   const item = api.itemProps(props.item, props.itemKey) as
-    RadioProps | undefined
+    | RadioProps
+    | undefined
   return `radio:${props.group ?? item?.group}`
 }
 
 // Whether an indicator's item is checked, from the item's latest props.
 function indicatorState(api: MenuApi, props: IndicatorProps) {
   const item = api.itemProps(props.item, props.itemKey) as
-    (CheckboxProps & RadioProps) | undefined
+    | (CheckboxProps & RadioProps)
+    | undefined
   if (!item) {
     return { checked: false, disabled: false }
   }

@@ -36,7 +36,13 @@ type Variant = {
 }
 
 type List =
-  "default" | "flat" | "strings" | "disabled" | "many" | "long" | "empty"
+  | "default"
+  | "flat"
+  | "strings"
+  | "disabled"
+  | "many"
+  | "long"
+  | "empty"
 
 // The commands most variants show. "Change theme…" opens a page, which opens another.
 function commands(shortcuts?: string) {

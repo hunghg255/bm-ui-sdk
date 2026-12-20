@@ -704,7 +704,8 @@ type PartProps<
   className?: string | ((state: State) => string | undefined)
   /** Styles, or a function of the part's state that returns them. */
   style?:
-    React.CSSProperties | ((state: State) => React.CSSProperties | undefined)
+    | React.CSSProperties
+    | ((state: State) => React.CSSProperties | undefined)
   /** Renders your own element: one that receives the part's props, or a function of the props and the state. */
   render?: RenderProp<State>
   /** Content, or a function of the part's state that returns it. */
@@ -1033,7 +1034,8 @@ function HandleScope({
 /** The nearest instance of a primitive, or undefined outside its root, like a toggle's group. */
 function useNearest<P extends Primitive>(primitive: P) {
   return React.useContext(scopeOf(primitive).context)?.handle as
-    PrimitiveHandle<P> | undefined
+    | PrimitiveHandle<P>
+    | undefined
 }
 
 /** The nearest instance of a primitive, for a part written by hand that calls its api. */

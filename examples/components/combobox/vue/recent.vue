@@ -72,7 +72,8 @@ const announcement = (change: ListAnnouncement) =>
       <ComboboxList v-slot="{ state }">
         <template
           v-for="entry in state.items as (
-            (typeof countries)[number] | (typeof recentCountries)[number]
+            | (typeof countries)[number]
+            | (typeof recentCountries)[number]
           )[]"
           :key="'items' in entry ? entry.label : entry.value"
         >

@@ -100,13 +100,13 @@ class Fixture {
     container?: HTMLElement | null
   } = datePickerOptions()
   readonly range = this.options.mode === "range"
-  readonly preset: { label: string; value: string | [string, string] } = this
-    .range
-    ? {
-        label: datePickerFixture.rangePreset.label,
-        value: datePickerFixture.rangePreset.value as [string, string],
-      }
-    : datePickerFixture.preset
+  readonly preset: { label: string; value: string | [string, string] } =
+    this.range
+      ? {
+          label: datePickerFixture.rangePreset.label,
+          value: datePickerFixture.rangePreset.value as [string, string],
+        }
+      : datePickerFixture.preset
   readonly action = state("")
   readonly submitted = state("")
 

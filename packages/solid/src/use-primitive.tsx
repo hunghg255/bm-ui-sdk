@@ -975,7 +975,8 @@ function usePrimitive<P extends Primitive>(
       }
     },
     slots: primitive.slots as
-      Record<string, Record<string, unknown>> | undefined,
+      | Record<string, Record<string, unknown>>
+      | undefined,
   })
   // Keeps callbacks fresh and hands the options to the instance, for its
   // own listeners, from the first change after the ones it was made with.
@@ -1471,7 +1472,8 @@ function usePart<
   const Scope = scopeOf(primitive)
   const scope = useContext(Scope)
   const owner = (typeof handle === "function" ? scope?.handle : handle) as
-    PrimitiveHandle<Primitive> | undefined
+    | PrimitiveHandle<Primitive>
+    | undefined
   if (!owner) {
     throw new Error(
       `The ${slot} part must be used inside its primitive's root.`
@@ -1519,7 +1521,8 @@ function useAround<P extends Primitive>(primitive: P, slot: SlotName<P>) {
 // The nearest instance of a primitive, or undefined outside its root, like a toggle's group.
 function useNearest<P extends Primitive>(primitive: P) {
   return useContext(scopeOf(primitive))?.handle as
-    PrimitiveHandle<P> | undefined
+    | PrimitiveHandle<P>
+    | undefined
 }
 
 // The nearest instance of a primitive, for a part written by hand that calls its api.

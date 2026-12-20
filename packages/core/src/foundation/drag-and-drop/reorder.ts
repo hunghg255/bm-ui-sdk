@@ -469,7 +469,8 @@ function createReorder<State extends object, Props = any>(
       top: el.offsetTop,
     }
     let drag:
-      { track: (x: number, y: number) => void; stop: () => void } | undefined
+      | { track: (x: number, y: number) => void; stop: () => void }
+      | undefined
     // The drop reports the move that placed the item: a pointerup's zero
     // pressure reads as a screen reader's pointer to `details.source`.
     let lastMove: PointerEvent | undefined

@@ -4,7 +4,8 @@ import { namedColors } from "./names"
 // What a plain number and 100% mean on a channel, and the range CSS clamps it
 // to when it parses.
 type Channel =
-  { number: number; percent: number; min?: number; max?: number } | "hue"
+  | { number: number; percent: number; min?: number; max?: number }
+  | "hue"
 
 const rgb: Channel = { number: 1 / 255, percent: 1, min: 0, max: 1 }
 const percentage: Channel = { number: 1, percent: 100 }

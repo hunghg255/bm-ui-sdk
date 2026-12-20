@@ -347,7 +347,8 @@ const AutocompleteItemText = withElement(
     slots: Object as PartSlots<typeof autocompletePrimitive, "item-text">,
     setup(_, { slots }) {
       const item = useScope(autocompletePrimitive)?.around.item as
-        (() => { value: string; label?: string }) | undefined
+        | (() => { value: string; label?: string })
+        | undefined
       if (!item) {
         throw new Error(
           "<AutocompleteItemText> must be used inside <AutocompleteItem>."

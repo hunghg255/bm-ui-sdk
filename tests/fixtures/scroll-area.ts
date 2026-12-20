@@ -34,7 +34,8 @@ function scrollAreaOptions() {
   const delay = params.get("delay")
   return {
     type: (params.get("type") ?? undefined) as
-      ScrollAreaFixtureType | undefined,
+      | ScrollAreaFixtureType
+      | undefined,
     scrollHideDelay: delay === null ? undefined : Number(delay),
     native: params.has("native"),
   }

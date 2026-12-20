@@ -124,7 +124,8 @@ const fileFields: Record<string, (file: File) => string> = {
 function createItem(list: Element, file: File) {
   const template = list.querySelector<HTMLTemplateElement>(":scope > template")
   const copy = template?.content.firstElementChild?.cloneNode(true) as
-    ItemElement | undefined
+    | ItemElement
+    | undefined
   const item: ItemElement =
     copy?.localName === "ui-file-input-item"
       ? copy

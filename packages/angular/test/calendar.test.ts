@@ -51,9 +51,7 @@ class Default {
       <button uiCalendarNext id="next" type="button">Next</button>
       <table uiCalendarGrid #grid="uiCalendarGrid" id="grid">
         <caption>
-          {{
-            grid.state().label
-          }}
+          {{ grid.state().label }}
         </caption>
         <thead uiCalendarWeekdays></thead>
         <tbody uiCalendarWeeks>

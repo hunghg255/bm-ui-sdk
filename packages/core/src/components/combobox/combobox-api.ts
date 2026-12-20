@@ -231,7 +231,8 @@ function syncComboboxState(options: ComboboxOptions<any, any>) {
 function announceRemoved(
   label: string,
   announcement:
-    ((change: ListAnnouncement) => string | null | undefined) | undefined
+    | ((change: ListAnnouncement) => string | null | undefined)
+    | undefined
 ) {
   const message = (announcement ?? describeList)({ type: "removed", label })
   if (message) {

@@ -154,7 +154,8 @@ function callSignature(
   }
   const parameters = signature.parameters.map((parameter) => {
     const declaration = parameter.valueDeclaration as
-      ts.ParameterDeclaration | undefined
+      | ts.ParameterDeclaration
+      | undefined
     const optional = declaration?.questionToken || declaration?.initializer
     // A destructured parameter has no name of its own.
     const name =

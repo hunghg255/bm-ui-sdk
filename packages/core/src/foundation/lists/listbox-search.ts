@@ -186,7 +186,8 @@ function announceResults({
   silent: () => boolean
   empty: () => boolean
   announcement: () =>
-    ((change: ListAnnouncement) => string | null | undefined) | undefined
+    | ((change: ListAnnouncement) => string | null | undefined)
+    | undefined
 }) {
   let timer: ReturnType<typeof setTimeout> | undefined
   let previousQuery = query()

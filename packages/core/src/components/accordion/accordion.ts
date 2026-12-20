@@ -39,7 +39,9 @@ import { elements } from "../../foundation/kernel/elements"
  * @stable
  */
 type AccordionValueChangeReason =
-  "trigger-press" | "find-in-page" | "imperative"
+  | "trigger-press"
+  | "find-in-page"
+  | "imperative"
 
 /**
  * Options for every write method on a controller.

@@ -104,10 +104,7 @@
     </TokenInput>
     <button type="submit">{f.submit}</button>
   </form>
-  {#if otherForm}<form
-      id="other"
-      aria-label="Other"
-      onsubmit={onOtherSubmit}
+  {#if otherForm}<form id="other" aria-label="Other" onsubmit={onOtherSubmit}
     ></form>{/if}
   <textarea aria-label={f.scratch}></textarea>
   <button>After</button>

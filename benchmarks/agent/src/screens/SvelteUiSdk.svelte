@@ -121,8 +121,9 @@
         {#each channels as channel (channel.value)}
           <AccordionItem value={channel.value}>
             <AccordionHeader>
-              <AccordionTrigger class="button">{channel.label}</AccordionTrigger
-              >
+              <AccordionTrigger class="button">
+                {channel.label}
+              </AccordionTrigger>
             </AccordionHeader>
             <AccordionPanel class="screen">
               {#each channel.notifications as item (item.value)}
@@ -152,9 +153,9 @@
       </AlertDialogDescription>
       <div class="row">
         <AlertDialogClose class="button">Cancel</AlertDialogClose>
-        <AlertDialogClose class="button" onclick={remove}
-          >Remove</AlertDialogClose
-        >
+        <AlertDialogClose class="button" onclick={remove}>
+          Remove
+        </AlertDialogClose>
       </div>
     </AlertDialogContent>
   </AlertDialog>

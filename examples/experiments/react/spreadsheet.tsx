@@ -17,7 +17,11 @@ import { createParts, usePart, type PartProps } from "@ui-sdk/react/primitive"
 type SpreadsheetCells = Record<string, string>
 
 type SpreadsheetCellsChangeReason =
-  "cell-edit" | "clear" | "paste" | "cut" | "imperative"
+  | "cell-edit"
+  | "clear"
+  | "paste"
+  | "cut"
+  | "imperative"
 
 type SpreadsheetOptions = {
   rows: number

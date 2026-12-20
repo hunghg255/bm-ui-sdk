@@ -59,7 +59,9 @@ function formOptions() {
     controlled: params.has("controlled"),
     noDigits: params.has("no-digits"),
     submitShortcut: (params.get("submit-shortcut") ?? undefined) as
-      "enter" | "mod+enter" | undefined,
+      | "enter"
+      | "mod+enter"
+      | undefined,
   }
 }
 

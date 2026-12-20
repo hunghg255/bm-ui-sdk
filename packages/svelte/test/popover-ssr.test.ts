@@ -11,9 +11,7 @@ describe("popover server rendering", () => {
     expect(typeof window).toBe("undefined")
     expect(body).toContain('aria-haspopup="dialog"')
     expect(body).toContain('aria-keyshortcuts="Control+I"')
-    expect(body).toMatch(
-      /<span[^>]*aria-hidden="true"[^>]*>(<!---->)?⁦Ctrl\+I⁩/
-    )
+    expect(body).toMatch(/<span[^>]*aria-hidden="true"[^>]*>(<!---->)?⁦Ctrl\+I⁩/)
     expect(body).not.toContain('role="dialog"')
   })
 

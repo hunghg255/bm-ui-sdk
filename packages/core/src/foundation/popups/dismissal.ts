@@ -56,7 +56,8 @@ function createDismissal(
   const attempt = (reason: DismissAttemptReason, event?: Event) =>
     (
       options().onDismissAttempt as
-        ((details: DismissAttemptDetails) => void) | undefined
+        | ((details: DismissAttemptDetails) => void)
+        | undefined
     )?.({
       reason,
       event,

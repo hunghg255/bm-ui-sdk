@@ -16,9 +16,7 @@ export function Example() {
           <TabsTab value="notifications">الإشعارات</TabsTab>
           <TabsIndicator />
         </TabsList>
-        <TabsPanel value="account">
-          عدّل اسمك وبريدك الإلكتروني وصورتك.
-        </TabsPanel>
+        <TabsPanel value="account">عدّل اسمك وبريدك الإلكتروني وصورتك.</TabsPanel>
         <TabsPanel value="password">
           غيّر كلمة المرور وفعّل التحقق بخطوتين.
         </TabsPanel>

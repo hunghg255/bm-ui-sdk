@@ -62,7 +62,8 @@ function contentState(
     status: state.status,
     items:
       (api.internal.listbox.visibleData()?.list as
-        ListData<string> | undefined) ?? noSuggestions,
+        | ListData<string>
+        | undefined) ?? noSuggestions,
   }
 }
 

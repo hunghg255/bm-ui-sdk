@@ -94,7 +94,8 @@ const useMenu = () => useHandle(menuPrimitive)
 const useGroup = () => {
   const around = useScope(menuPrimitive)?.around
   return (around?.["radio-group"]?.().name ?? around?.group?.().id) as
-    string | undefined
+    | string
+    | undefined
 }
 
 const parts = createParts(menuPrimitive, { shortcut: "span", separator: "div" })
@@ -513,7 +514,8 @@ const MenuRadioItem = /* @__PURE__ */ withElement(
       const menu = useMenu()
       menu.instance.use(menuCheckable)
       const group = useScope(menuPrimitive)?.around["radio-group"]?.().name as
-        string | undefined
+        | string
+        | undefined
       if (!group) {
         throw new Error("<MenuRadioItem> must be used inside <MenuRadioGroup>.")
       }

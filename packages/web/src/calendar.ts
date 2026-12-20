@@ -472,7 +472,8 @@ function matchMonths(calendar: HTMLElement) {
     return
   }
   const months = parseAttribute("number", calendar.getAttribute("months")) as
-    number | undefined
+    | number
+    | undefined
   const count = Number.isFinite(months) ? Math.max(1, Math.floor(months!)) : 1
   const grids = container.querySelectorAll(":scope > ui-calendar-grid")
   for (let offset = grids.length; offset < count; offset++) {

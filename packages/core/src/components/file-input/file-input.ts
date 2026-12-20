@@ -32,7 +32,12 @@ import type {
  * @stable
  */
 type FileInputValueChangeReason =
-  "picker" | "drop" | "paste" | "remove-press" | "reset" | "imperative"
+  | "picker"
+  | "drop"
+  | "paste"
+  | "remove-press"
+  | "reset"
+  | "imperative"
 
 /**
  * What a change did, beside the new value.
@@ -169,7 +174,11 @@ type FileInputDropzoneTarget = "element" | "document"
  * @stable
  */
 type FileInputPasteTarget =
-  "document" | string | Element | null | (() => Element | null | undefined)
+  | "document"
+  | string
+  | Element
+  | null
+  | (() => Element | null | undefined)
 
 /**
  * The props of the trigger, in every framework.

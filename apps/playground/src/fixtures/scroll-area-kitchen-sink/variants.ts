@@ -14,7 +14,14 @@ type Variant = {
   }
   // What fills the viewport. Plain DOM, filled by the shell, so every framework shows the same.
   content:
-    "text" | "links" | "short" | "grid" | "wide" | "chat" | "snap" | "nested"
+    | "text"
+    | "links"
+    | "short"
+    | "grid"
+    | "wide"
+    | "chat"
+    | "snap"
+    | "nested"
   // Which Scrollbar parts render. "none" keeps the native scrollbars.
   scrollbars: "vertical" | "horizontal" | "both" | "none"
   // Where the scroll area sits.

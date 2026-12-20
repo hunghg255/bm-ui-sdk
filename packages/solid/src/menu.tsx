@@ -106,7 +106,11 @@ function useMenu() {
 
 // Element props that mean something else on a menu part.
 type Clashing =
-  "value" | "defaultValue" | "onChange" | "onSelect" | "defaultChecked"
+  | "value"
+  | "defaultValue"
+  | "onChange"
+  | "onSelect"
+  | "defaultChecked"
 
 /**
  * The props of `Menu`.

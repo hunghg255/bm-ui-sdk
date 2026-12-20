@@ -31,7 +31,11 @@ type BoardState = {
 
 type BoardPositionsChangeReason = "drag" | "move-key" | "imperative"
 type BoardSelectedChangeReason =
-  "item-press" | "list-navigation" | "escape-key" | "lasso" | "imperative"
+  | "item-press"
+  | "list-navigation"
+  | "escape-key"
+  | "lasso"
+  | "imperative"
 
 type BoardOptions = {
   positions?: BoardPositions

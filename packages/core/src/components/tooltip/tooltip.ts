@@ -64,7 +64,10 @@ type TooltipOpenChangeReason =
  * @stable
  */
 type TooltipPayloadChangeReason =
-  "trigger-hover" | "trigger-focus" | "trigger-press" | "imperative"
+  | "trigger-hover"
+  | "trigger-focus"
+  | "trigger-press"
+  | "imperative"
 
 /**
  * Opens, closes and inspects a tooltip from outside it, and connects triggers

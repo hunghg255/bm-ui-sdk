@@ -70,7 +70,9 @@ type WaterfallDataRow = {
  * @experimental
  */
 type WaterfallExpandedChangeReason =
-  "trigger-press" | "list-navigation" | "imperative"
+  | "trigger-press"
+  | "list-navigation"
+  | "imperative"
 
 /**
  * Why the selected span changed: a row was clicked, Enter or Space was

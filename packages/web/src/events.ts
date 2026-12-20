@@ -372,10 +372,16 @@ type UiDismissAttemptEvent<Reason extends DismissAttemptReason> = CustomEvent<
 type AttributeProperties<P extends Primitive, Own extends string = never> = {
   -readonly [
     K in keyof OptionsOf<P> & string as K extends
-      Own | keyof HTMLElement | "id" | `on${string}`
+      | Own
+      | keyof HTMLElement
+      | "id"
+      | `on${string}`
       ? never
       : NonNullable<OptionsOf<P>[K]> extends
-            string | number | boolean | readonly string[]
+            | string
+            | number
+            | boolean
+            | readonly string[]
         ? K
         : never
   ]-?: NonNullable<OptionsOf<P>[K]> extends boolean

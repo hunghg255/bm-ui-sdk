@@ -226,7 +226,8 @@ function definePrimitive<
     // Inside `view`, the props a framework renders the parts around the one
     // it's rendering with, by slot, before it commits them.
     let viewedParts:
-      Record<string, BaseSlotProps & { value?: unknown }> | undefined
+      | Record<string, BaseSlotProps & { value?: unknown }>
+      | undefined
 
     // What an adapter calls as it renders a part: the part for `props`, made
     // and kept if it's new, with `props` as its newest render's, and its
@@ -384,7 +385,8 @@ function definePrimitive<
       // a framework can render a controlled value before it commits it.
       preview(next: Options & { id: string }) {
         const synced = syncFrom({ ...next, id }, store.get()) as
-          Record<string, unknown> | undefined
+          | Record<string, unknown>
+          | undefined
         const current = store.get() as Record<string, unknown>
         for (const key in synced) {
           if (!sameValue(current[key], synced[key])) {

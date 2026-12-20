@@ -18,7 +18,10 @@ import type { PrimitiveContext } from "../kernel/primitive-types"
  * @stable
  */
 type InputValueChangeReason =
-  "input-change" | "clear-press" | "reset" | "imperative"
+  | "input-change"
+  | "clear-press"
+  | "reset"
+  | "imperative"
 
 /** The options every text field takes. */
 type TextFieldOptions = {

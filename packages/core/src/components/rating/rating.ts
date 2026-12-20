@@ -29,7 +29,11 @@ import {
  * @experimental
  */
 type RatingValueChangeReason =
-  "item-press" | "list-navigation" | "reset" | "restore" | "imperative"
+  | "item-press"
+  | "list-navigation"
+  | "reset"
+  | "restore"
+  | "imperative"
 
 /**
  * Options for every write method on a controller.

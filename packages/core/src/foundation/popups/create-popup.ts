@@ -188,7 +188,13 @@ type Feature<Preset extends PopupPreset, Key extends keyof PopupPreset> =
 // The controller methods `createPopup` returns, typed by the primitive's
 // `controller` option when it has one, else by its reasons.
 type PopupMethod =
-  "isOpen" | "setOpen" | "open" | "close" | "toggle" | "getPayload" | "focus"
+  | "isOpen"
+  | "setOpen"
+  | "open"
+  | "close"
+  | "toggle"
+  | "getPayload"
+  | "focus"
 type ControllerOf<Options> = Options extends { controller?: infer Controller }
   ? NonNullable<Controller>
   : never

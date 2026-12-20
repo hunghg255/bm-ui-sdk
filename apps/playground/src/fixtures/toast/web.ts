@@ -78,7 +78,8 @@ async function mount(root: HTMLElement) {
     }
   })
   const overlayHost = root.querySelector("ui-overlay-host") as
-    (HTMLElement & { toast?: object }) | null
+    | (HTMLElement & { toast?: object })
+    | null
   if (overlayHost) {
     const template = document.createElement("template")
     template.innerHTML = `
@@ -91,7 +92,8 @@ async function mount(root: HTMLElement) {
     overlayHost.toast = { attributes: regionAttributes(), template }
   }
   const region = root.querySelector("ui-toast-region") as
-    (HTMLElement & { toaster?: unknown }) | null
+    | (HTMLElement & { toaster?: unknown })
+    | null
   if (region) {
     for (const [name, value] of Object.entries(regionAttributes())) {
       region.setAttribute(name, value)

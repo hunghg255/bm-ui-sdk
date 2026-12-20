@@ -32,7 +32,8 @@ import {
  * skips renders for them.
  */
 type Host =
-  { by: "core" } | { by: "framework"; attaches: "all" | readonly string[] }
+  | { by: "core" }
+  | { by: "framework"; attaches: "all" | readonly string[] }
 
 // What the kernel keeps on a part beside what adapters read.
 type PartRecord = Part & {

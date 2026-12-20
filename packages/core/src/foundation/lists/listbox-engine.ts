@@ -50,7 +50,10 @@ type ListSeparator = { type: "separator" }
  * @stable
  */
 type ListData<T = string, Item extends ListItem<T> = ListItem<T>> = (
-  Item | ListGroup<T, Item> | ListSeparator | (T & string)
+  | Item
+  | ListGroup<T, Item>
+  | ListSeparator
+  | (T & string)
 )[]
 
 /**

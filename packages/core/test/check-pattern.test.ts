@@ -766,8 +766,9 @@ test("a hand-made listbox passes when the slot it renders an option in is hidden
     <div role="option" aria-selected="false" tabindex="-1" slot="closed">Apricot</div>
     <div role="option" aria-selected="false" tabindex="-1">Avocado</div>
   </div>`)
-  root.attachShadow({ mode: "open" }).innerHTML =
-    `<slot></slot><slot name="closed" style="display: none"></slot>`
+  root.attachShadow({
+    mode: "open",
+  }).innerHTML = `<slot></slot><slot name="closed" style="display: none"></slot>`
   rove(root, "[role=option]:not([slot])", {
     onMove: selectOnly("[role=option]"),
   })

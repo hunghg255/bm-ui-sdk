@@ -36,7 +36,11 @@ const GroupContext = React.createContext<((present: boolean) => void) | null>(
 
 // Element props that mean something else on a tree part.
 type Clashing =
-  "value" | "defaultValue" | "defaultChecked" | "onChange" | "onSelect"
+  | "value"
+  | "defaultValue"
+  | "defaultChecked"
+  | "onChange"
+  | "onSelect"
 
 /**
  * The props of `Tree`.

@@ -26,9 +26,7 @@ import {
       [allValues]="people.map((person) => person.id)"
     >
       <table>
-        <caption data-slot="visually-hidden">
-          Team members
-        </caption>
+        <caption data-slot="visually-hidden"> Team members </caption>
         <thead>
           <tr>
             <th>

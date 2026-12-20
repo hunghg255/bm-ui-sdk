@@ -70,7 +70,9 @@ function resizableOptions() {
     params.has(name) ? Number(params.get(name)) : undefined
   return {
     orientation: (params.get("orientation") ?? undefined) as
-      "horizontal" | "vertical" | undefined,
+      | "horizontal"
+      | "vertical"
+      | undefined,
     disabled: params.has("disabled"),
     controlled: params.has("controlled") || params.has("ignore"),
     ignore: params.has("ignore"),

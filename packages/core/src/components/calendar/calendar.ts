@@ -53,7 +53,10 @@ type CalendarMonthChangeReason =
  * @stable
  */
 type CalendarFocusedChangeReason =
-  "list-navigation" | "item-press" | "focus-in" | "imperative"
+  | "list-navigation"
+  | "item-press"
+  | "focus-in"
+  | "imperative"
 
 /**
  * Why a range's start wants to change.

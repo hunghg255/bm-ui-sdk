@@ -36,7 +36,11 @@ import type {
  * @stable
  */
 type ListboxValueChangeReason =
-  "item-press" | "list-navigation" | "reset" | "restore" | "imperative"
+  | "item-press"
+  | "list-navigation"
+  | "reset"
+  | "restore"
+  | "imperative"
 
 /**
  * The value of a listbox: one item's value or `null`, or a list with `multiple`.

@@ -75,7 +75,11 @@ type AutoHighlight = "always" | "typing" | false
 // or the reason a component gave `cause`.
 type HighlightCause<Reason extends string = string> = {
   reason:
-    Reason | "list-navigation" | "item-hover" | "item-removed" | "imperative"
+    | Reason
+    | "list-navigation"
+    | "item-hover"
+    | "item-removed"
+    | "imperative"
   event?: Event
 }
 

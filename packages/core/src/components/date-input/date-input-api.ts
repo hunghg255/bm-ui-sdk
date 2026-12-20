@@ -45,7 +45,12 @@ import { keepsValueOnReset } from "../../foundation/forms/value"
  * @stable
  */
 type DateInputValueChangeReason =
-  "input-change" | "step-key" | "paste" | "reset" | "restore" | "imperative"
+  | "input-change"
+  | "step-key"
+  | "paste"
+  | "reset"
+  | "restore"
+  | "imperative"
 
 /**
  * Options for every write method on a controller.

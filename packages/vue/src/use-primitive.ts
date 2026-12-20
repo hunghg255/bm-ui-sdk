@@ -256,7 +256,8 @@ const pascal = (name: string) =>
 /** The nearest instance of a primitive and the props of the parts around, or null outside one. */
 function useScope<P extends Primitive>(primitive: P) {
   return inject(scopeKey(primitive), null) as
-    (Scope & { handle: PrimitiveHandle<P> }) | null
+    | (Scope & { handle: PrimitiveHandle<P> })
+    | null
 }
 
 /** The nearest instance of a primitive, for a part written by hand. Throws outside one. */

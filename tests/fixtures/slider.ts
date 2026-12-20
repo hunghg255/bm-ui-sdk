@@ -39,7 +39,9 @@ function sliderOptions() {
   const price = params.get("price")
   return {
     orientation: (params.get("orientation") ?? undefined) as
-      "horizontal" | "vertical" | undefined,
+      | "horizontal"
+      | "vertical"
+      | undefined,
     disabled: params.has("disabled"),
     volume: number("volume") ?? sliderFixture.volume.defaultValue,
     price: price

@@ -81,7 +81,8 @@ function Example() {
             <For
               each={
                 state.items as (
-                  (typeof countries)[number] | (typeof recentCountries)[number]
+                  | (typeof countries)[number]
+                  | (typeof recentCountries)[number]
                 )[]
               }
             >
