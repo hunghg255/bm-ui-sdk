@@ -90,7 +90,9 @@ for (const name of packages) {
     "peerDependenciesMeta",
   ]) {
     const deps = manifest[field]
-    if (!deps) continue
+    if (!deps) {
+      continue
+    }
     manifest[field] = Object.fromEntries(
       Object.entries(deps).map(([dep, range]) =>
         dep.startsWith(FROM) && field !== "peerDependenciesMeta"
@@ -110,7 +112,10 @@ for (const name of packages) {
       const p = path.join(d, entry)
       if (statSync(p).isDirectory()) {
         walk(p)
-      } else if (/\.(m?js|cjs|d\.ts|d\.mts|ts|tsx|json|md|txt|css)$/.test(p) && entry !== "package.json") {
+      } else if (
+        /\.(m?js|cjs|d\.ts|d\.mts|ts|tsx|json|md|txt|css)$/.test(p) &&
+        entry !== "package.json"
+      ) {
         const text = readFileSync(p, "utf8")
         if (text.includes(FROM)) {
           writeFileSync(p, text.split(FROM).join(TO))
