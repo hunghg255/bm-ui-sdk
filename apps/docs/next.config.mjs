@@ -1,29 +1,9 @@
 import { createMDX } from "fumadocs-mdx/next"
 import path from "node:path"
-import {
-  newestByMajor,
-  newestRelease,
-  releasesIn,
-  webReleaseHeaders,
-} from "./lib/web-releases.mjs"
 
 const withMDX = createMDX()
 
-const frameworks = [
-  "react",
-  "vue",
-  "svelte",
-  "web-components",
-  "solid",
-  "angular",
-]
-
-const publicDir = path.join(import.meta.dirname, "public")
-const newest = (versions) =>
-  JSON.stringify({
-    ...Object.fromEntries(newestByMajor(versions)),
-    latest: newestRelease(versions),
-  })
+const frameworks = ["react"]
 
 /** @type {import('next').NextConfig} */
 const config = {
@@ -35,18 +15,12 @@ const config = {
   // examples/vite.config.ts compiles them into public/examples.
   transpilePackages: ["@ui-sdk/core", "@ui-sdk/react"],
   turbopack: { root: path.resolve(import.meta.dirname, "../..") },
-  // The newest `@ui-sdk/web` release of each major, and of all, like
-  // `{"1":"1.3.0","2":"2.0.0","latest":"2.0.0"}`, and the releases with a
-  // stylesheet, which older ones lack, for `proxy.ts`.
   env: {
-    WEB_RELEASES: newest(releasesIn(publicDir)),
-    WEB_STYLE_RELEASES: JSON.stringify(releasesIn(publicDir, ".css")),
     // The day of the build, like "2026-11-10", for the homepage's calendar.
     BUILD_DAY: new Date().toISOString().slice(0, 10),
   },
   async headers() {
     return [
-      ...webReleaseHeaders(),
       // Every compiled example's file name carries its hash.
       {
         source: "/examples/:path*",

@@ -22,7 +22,6 @@ Then run each framework's own lint rules on what changed, so the experts spend t
 
 ```sh
 git diff --name-only <base>...HEAD | xargs npx oxlint
-git diff --name-only <base>...HEAD | xargs npx eslint --no-warn-ignored
 ```
 
 ## 2. Ask the experts

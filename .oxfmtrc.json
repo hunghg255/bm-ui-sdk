@@ -6,7 +6,6 @@
   "trailingComma": "es5",
   "printWidth": 80,
   "sortPackageJson": false,
-  "svelte": {},
   "ignorePatterns": [
     "node_modules",
     "pnpm-lock.yaml",

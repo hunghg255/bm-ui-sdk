@@ -2,7 +2,7 @@
 
 How much work does it take an agent to use a screen? This benchmark gives an agent one task on the same project settings screen, built with several component libraries, and counts what it took: tool calls, text read, time, tokens and cost.
 
-Each framework runs the screen three ways:
+The screen runs four ways:
 
 | Framework | Library | Tools         |
 | --------- | ------- | ------------- |
@@ -10,12 +10,6 @@ Each framework runs the screen three ways:
 | React     | Ark UI  | Browser tools |
 | React     | ui-sdk  | Browser tools |
 | React     | ui-sdk  | Agent tools   |
-| Vue       | Reka UI | Browser tools |
-| Vue       | ui-sdk  | Browser tools |
-| Vue       | ui-sdk  | Agent tools   |
-| Svelte    | Bits UI | Browser tools |
-| Svelte    | ui-sdk  | Browser tools |
-| Svelte    | ui-sdk  | Agent tools   |
 
 Browser tools are how agents use most pages today: read the accessibility tree, click, type, press a key. Agent tools are the three tools a ui-sdk page gives an agent, `snapshot`, `query` and `act`, from [`@ui-sdk/core/agent`](../../apps/docs/content/docs/agents/index.mdx). The ui-sdk screen runs with both, so you can tell what the tools change apart from what the library changes.
 
@@ -31,22 +25,6 @@ Medians of three runs per row, with Sonnet through Claude Code, on November 24, 
 | Ark UI  | Browser | 19         | 39.8k     | 58 s | 330.3k | $0.143 |
 | ui-sdk  | Browser | 17         | 41.3k     | 59 s | 293.8k | $0.140 |
 | ui-sdk  | Agent   | 2          | 2.3k      | 13 s | 21.8k  | $0.021 |
-
-### Vue
-
-| Library | Tools   | Tool calls | Text read | Time | Tokens | Cost   |
-| ------- | ------- | ---------- | --------- | ---- | ------ | ------ |
-| Reka UI | Browser | 17         | 34.3k     | 54 s | 247.7k | $0.117 |
-| ui-sdk  | Browser | 17         | 41.3k     | 54 s | 293.6k | $0.140 |
-| ui-sdk  | Agent   | 2          | 2.3k      | 13 s | 21.8k  | $0.021 |
-
-### Svelte
-
-| Library | Tools   | Tool calls | Text read | Time | Tokens | Cost   |
-| ------- | ------- | ---------- | --------- | ---- | ------ | ------ |
-| Bits UI | Browser | 17         | 36.2k     | 53 s | 258.5k | $0.122 |
-| ui-sdk  | Browser | 17         | 41.3k     | 49 s | 293.6k | $0.139 |
-| ui-sdk  | Agent   | 2          | 2.5k      | 13 s | 22.0k  | $0.022 |
 
 With browser tools, the ui-sdk screen takes about as much as the others. The difference comes from the agent tools.
 
@@ -70,14 +48,14 @@ You need the [Claude Code CLI](https://claude.com/claude-code), signed in, and C
 ```sh
 pnpm install
 pnpm --filter agent-benchmark bench
-pnpm --filter agent-benchmark bench --framework vue --runs 3
+pnpm --filter agent-benchmark bench --runs 3
 ```
 
 It starts the app, opens one browser window per row of the table above, side by side, and starts one agent in each at the same moment. When they finish it prints a table, and the median of every measure when there is more than one run.
 
 | Flag          | Default  |                                             |
 | ------------- | -------- | ------------------------------------------- |
-| `--framework` | `react`  | `react`, `vue` or `svelte`.                 |
+| `--framework` | `react`  | `react`.                                    |
 | `--runs`      | `1`      | How many times to run every row.            |
 | `--model`     | `sonnet` | Any model the Claude Code CLI takes.        |
 | `--headless`  |          | Run without windows.                        |

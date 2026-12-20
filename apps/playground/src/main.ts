@@ -34,28 +34,6 @@ if (params.has("agent")) {
 const fixture = params.get("fixture")
 const framework = params.get("framework") ?? "react"
 const [name, variant] = framework.split("-")
-// Solid pages run with Solid's own dev checker on, and list what it reports
-// as `window.solidDiagnostics` for the specs, which fail on any code: each
-// one means a component goes against Solid's guidance. Its time budgets are
-// off, since how long a run takes depends on the machine, not the code. The
-// leak page measures what stays in memory, which the checker's history would
-// keep alive.
-if (name === "solid" && fixture !== "leaks") {
-  const [{ attribution }, { OBSERVE }] = await Promise.all([
-    import("solid-js/attribution"),
-    import("solid-js"),
-  ])
-  const diagnostics: { code: string; message: string; owner?: string }[] = []
-  OBSERVE?.diagnostics.subscribe((event) =>
-    diagnostics.push({
-      code: event.code,
-      message: event.message,
-      owner: event.ownerPath?.join(" › "),
-    })
-  )
-  attribution.enable({ log: false, hotTime: false, wastedRecompute: false })
-  Object.assign(window, { solidDiagnostics: diagnostics })
-}
 const path =
   fixture &&
   Object.keys(fixtures).find((key) =>

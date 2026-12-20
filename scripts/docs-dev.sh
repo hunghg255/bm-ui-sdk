@@ -1,8 +1,8 @@
 #!/bin/bash
 # Runs the docs dev server. The docs load examples that Vite prebuilds into
 # apps/docs/public/examples, so this builds them before every start and
-# rebuilds a framework's within seconds of a change to its examples or its
-# adapter (a change to core rebuilds them all), and the stylesheets after a
+# rebuilds them within seconds of a change to an example, the React adapter
+# or core, and the stylesheets after a
 # change to one. Reload the page to see it.
 # As a safeguard, it restarts the server with a clean build cache whenever
 # `.next/dev` grows past a limit: it once filled the disk.
@@ -14,7 +14,7 @@ root="$(cd "$(dirname "$0")/.." && pwd)"
 docs="$root/apps/docs"
 examples="$root/examples"
 stamp="$docs/public/examples/.built"
-frameworks="react vue svelte solid web"
+frameworks="react"
 
 # Builds the named frameworks' examples, or every framework's. A failed build
 # leaves the stamp alone, so the next check tries again.
@@ -36,16 +36,12 @@ build_examples() {
 stale_frameworks() {
   [ -f "$stamp" ] || { echo "$frameworks styles"; return; }
   find "$examples" "$root"/packages/*/src -newer "$stamp" -type f \
-    \( -name '*.vue' -o -name '*.svelte' -o -name '*.ts' -o -name '*.tsx' -o -name '*.css' \) \
+    \( -name '*.ts' -o -name '*.tsx' -o -name '*.css' \) \
     -not -path '*/node_modules/*' -not -path '*/dist/*' -not -name '*.test.ts' 2>/dev/null |
     while read -r file; do
       case "${file#"$root"/}" in
         *.css) echo styles ;;
         examples/*/react/* | examples/components/*/react/* | examples/mount/react.ts | packages/react/*) echo react ;;
-        examples/*/vue/* | examples/components/*/vue/* | examples/mount/vue.ts | packages/vue/*) echo vue ;;
-        examples/*/svelte/* | examples/components/*/svelte/* | examples/mount/svelte.ts | packages/svelte/*) echo svelte ;;
-        examples/*/solid/* | examples/components/*/solid/* | examples/mount/solid.ts | packages/solid/*) echo solid ;;
-        examples/*/web/* | examples/components/*/web/* | examples/mount/web.ts | packages/web/*) echo web ;;
         *) echo "$frameworks" ;;
       esac
     done | tr ' ' '\n' | sort -u | tr '\n' ' '

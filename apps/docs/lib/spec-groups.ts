@@ -5,7 +5,8 @@ import ts from "typescript"
 import { repoRoot } from "./repo-root"
 
 // The playground projects the specs run in (tests/playwright.config.ts).
-const tested = { react: "React", vue: "Vue", web: "web components" }
+// bm-ui-sdk: React only.
+const tested = { react: "React" }
 type Tested = keyof typeof tested
 const allTested = Object.keys(tested) as Tested[]
 
@@ -280,9 +281,15 @@ function listOf(frameworks: Tested[]) {
  * frameworks it runs in, and every framework any of them runs in.
  */
 async function specGroups(spec: string, only?: string[]) {
-  const groups = (await readSpec(spec)).filter(
-    (group) => !only || only.includes(group.title)
-  )
+  // bm-ui-sdk: a test that runs in no framework here, like one for web
+  // components only, isn't a behavior of these packages.
+  const groups = (await readSpec(spec))
+    .filter((group) => !only || only.includes(group.title))
+    .map((group) => ({
+      ...group,
+      tests: group.tests.filter((test) => test.frameworks.length > 0),
+    }))
+    .filter((group) => group.tests.length > 0)
   const frameworks = allTested.filter((framework) =>
     groups.some((group) =>
       group.tests.some((test) => test.frameworks.includes(framework))

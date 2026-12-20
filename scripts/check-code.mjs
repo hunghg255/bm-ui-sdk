@@ -132,28 +132,10 @@ const dragSessionAllowlist = {
 const htmlSinkAllowlist = {
   "packages/core/src/components/token-input/token-input-view.ts":
     "Parses its own markup, built from escaped text, in a template that never joins the page, to compare it with the server's.",
-  "packages/angular/src/token-input.ts":
-    "Writes the editor's markup, which core builds from escaped text.",
   "packages/react/src/token-input.tsx":
-    "Writes the editor's markup, which core builds from escaped text.",
-  "packages/solid/src/token-input.tsx":
-    "Writes the editor's markup, which core builds from escaped text.",
-  "packages/svelte/src/token-input/token-input-editor.svelte":
-    "Writes the editor's markup, which core builds from escaped text.",
-  "packages/vue/src/token-input.ts":
     "Writes the editor's markup, which core builds from escaped text.",
   "packages/react/src/preferences.tsx":
     "Writes the script that shows saved preferences before paint. Core builds it from JSON with `<` escaped.",
-  "packages/solid/src/preferences.tsx":
-    "Writes the script that shows saved preferences before paint. Core builds it from JSON with `<` escaped.",
-  "packages/svelte/src/preferences/preferences.svelte":
-    "Writes the script that shows saved preferences before paint. Core builds it from JSON with `<` escaped.",
-  "packages/vue/src/preferences.ts":
-    "Writes the script that shows saved preferences before paint. Core builds it from JSON with `<` escaped.",
-  "packages/web/src/list.ts":
-    "Reads an item's markup to tell whether it was made again. Writes none.",
-  "packages/web/src/date-picker.ts":
-    "Writes its own calendar icon, a constant.",
 }
 
 // Files under packages/ that may write a URL, each with why.
@@ -189,11 +171,16 @@ const undocumentedExports = new Set([
   "AutocompleteItems",
   "CommandItems",
   "ListboxItems",
-  "TokenInputTokenDef",
   "TriggerMenuItems",
   "createOverlays",
   "defaultCodec",
   "ratingItemValues",
+  // bm-ui-sdk: named only on the pages of frameworks this fork dropped.
+  "ComboboxItems",
+  "MenuItems",
+  "SelectItems",
+  "TreeItems",
+  "createAsyncOptions",
 ])
 
 // Core's public functions that public-names lets through, each with why.
@@ -214,7 +201,8 @@ const publicNameAllowlist = {
 const registries = ["registerShortcut", "registerTools"]
 
 // The packages that render primitives, which import core only through its entries.
-const renderers = ["react", "vue", "solid", "svelte", "web", "angular"]
+// bm-ui-sdk: React only.
+const renderers = ["react"]
 
 // Renderer entries whose component lives in a core entry of another name, each with why.
 const coreEntryOf = {

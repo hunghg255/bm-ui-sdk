@@ -61,21 +61,20 @@ const engineWeight = 2
 const shardMinutes = 6
 const maxShards = 12
 
-const frameworks = ["react", "vue", "web", "solid", "svelte", "angular"]
+// bm-ui-sdk: React only.
+const frameworks = ["react"]
 // `BROWSERS` drops an engine's projects from the Playwright config, so it does here too.
 const engineProjects = ["webkit", "firefox"]
   .filter(
     (engine) =>
       !process.env.BROWSERS || process.env.BROWSERS.split(",").includes(engine)
   )
-  .map((engine) => `web-${engine}`)
+  .map((engine) => `react-${engine}`)
 
 /** A framework's Chromium projects, as tests/playwright.config.ts names them. */
 function chromiumProjects(framework) {
   const projects = [framework, `${framework}-data`, `${framework}-sheet`]
-  if (framework !== "web") {
-    projects.push(`${framework}-ssr`)
-  }
+  projects.push(`${framework}-ssr`)
   if (framework === "react") {
     projects.push("react-portal")
   }
@@ -89,9 +88,6 @@ const sharedPaths = [
   "tests/playwright.config.ts",
   "apps/playground/src/",
   "apps/playground/vite.config.ts",
-  "apps/playground/ssr-plugin.ts",
-  "apps/playground/solid-ssr.ts",
-  "apps/playground/angular-plugin.ts",
 ]
 
 const { values: flags } = parseArgs({
@@ -508,10 +504,10 @@ function commands({ touched, shared, specs }) {
     const projects = reach
       .flatMap(chromiumProjects)
       .filter((project) => !whole.includes(project))
-    if (flags.engines && reach.includes("web")) {
+    if (flags.engines && reach.includes("react")) {
       projects.push(...engineProjects)
     }
-    // A spec can run on none of them, like web-lifecycle's while the web project runs whole.
+    // A spec can run on none of them while its project runs whole.
     if (projects.length > 0) {
       runs.push([
         `specs/(${group.sort().join("|")})\\.`,

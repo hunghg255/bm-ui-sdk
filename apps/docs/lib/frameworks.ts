@@ -39,7 +39,9 @@ const frameworks = {
 
 type Framework = keyof typeof frameworks
 
-const frameworkIds = Object.keys(frameworks) as Framework[]
+// bm-ui-sdk ships React only. The other frameworks stay in the type so the
+// shared docs code compiles unchanged, but no page is built for them.
+const frameworkIds: Framework[] = ["react"]
 
 function isFramework(value: string): value is Framework {
   return value in frameworks

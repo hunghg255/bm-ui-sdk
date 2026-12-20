@@ -9,37 +9,29 @@ allowBuilds:
   esbuild: true
 minimumReleaseAge: 1440
 trustPolicy: no-downgrade
-# @angular/compiler-cli needs @babel/core, whose semver@6.3.1 has no provenance.
+# @babel/core (used by Next and @vitejs/plugin-react) needs semver@6.3.1, which
+# has no provenance.
 trustPolicyExclude:
   - semver@6.3.1
 blockExoticSubdeps: true
 
 catalog:
   "@playwright/test": ^1.63.0
-  "@solidjs/vite-plugin": 3.0.1
-  "@solidjs/web": 2.0.0
-  "@sveltejs/vite-plugin-svelte": ^7.3.1
   "@types/react": ~19.2.2
   "@types/react-dom": ~19.2.2
   "@vitejs/plugin-react": ^6.1.2
-  "@vitejs/plugin-vue": ^6.0.9
   react: 19.2.3
   react-dom: 19.2.3
-  solid-js: 2.0.0
-  svelte: ^5.57.2
-  svelte-check: ^4.7.6
   typescript: ~5.9.3
   # The native compiler, for plain type checks. `typescript` stays 5.9 for
-  # tools that use its JavaScript API, like vue-tsc and svelte-check.
+  # tools that use its JavaScript API, like core's tests and the docs.
   typescript7: npm:typescript@7.1.2
   vite: ^8.4.4
-  vue: ^3.5.43
-  vue-tsc: ^3.3.12
 
 # bm-ui-sdk: TypeScript 7.1 (the native compiler) as `typescript`, for a
-# package whose tests don't use TypeScript 5.9's compiler API: react. Core,
-# react, solid and web typecheck with 7.1 (scripts/tsgo.mjs), and tsdown emits
-# every declaration with it; vue-tsc, svelte-check and Angular still need 5.9.
+# package whose tests don't use TypeScript 5.9's compiler API: react. Core and
+# react typecheck with 7.1 (scripts/tsgo.mjs), and tsdown emits every
+# declaration with it.
 catalogs:
   ts7:
     typescript: 7.1.2

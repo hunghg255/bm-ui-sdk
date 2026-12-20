@@ -1,7 +1,7 @@
 // Checks what each adapter entry costs an app against
 // `size-budget.json`, and the code no entry may ship. tests/README.md
 // ("Bundle size") says how each row is measured.
-import { build, transform } from "esbuild"
+import { build } from "esbuild"
 import { execFileSync } from "node:child_process"
 import {
   appendFileSync,
@@ -13,8 +13,6 @@ import { readFile } from "node:fs/promises"
 import path from "node:path"
 import { parseArgs } from "node:util"
 import { gzipSync } from "node:zlib"
-import { compile, compileModule } from "svelte/compiler"
-import { transform as compileSolid } from "@solidjs/compiler"
 
 const root = path.resolve(import.meta.dirname, "..")
 // Core modules are named from their folder, like "motion/presence" or "checkbox/checkbox".
@@ -92,69 +90,6 @@ const adapters = [
     name: "react",
     options: { external: ["react", "react-dom", "react/*", "react-dom/*"] },
   },
-  {
-    name: "svelte",
-    // The conditions Vite resolves with in a production build, which turn
-    // off the Svelte runtime's development code.
-    options: {
-      external: ["svelte", "svelte/*"],
-      conditions: ["module", "production"],
-      plugins: [svelteFiles()],
-    },
-    // React DOM ships whole, so a bare app already has all of it. Svelte's
-    // runtime tree-shakes, and the parts of it an entry uses that a bare app
-    // doesn't are the entry's cost too, so Svelte rows bundle the runtime
-    // with a bare app and subtract the bare app alone.
-    app: [
-      `import { mount } from "svelte"`,
-      `import App from "size:app.svelte"`,
-      `mount(App, { target: document.body })`,
-    ].join("\n"),
-  },
-  {
-    name: "vue",
-    // Vite's defaults for Vue's compile-time flags in a production build.
-    options: {
-      external: ["vue"],
-      define: {
-        __VUE_OPTIONS_API__: "true",
-        __VUE_PROD_DEVTOOLS__: "false",
-        __VUE_PROD_HYDRATION_MISMATCH_DETAILS__: "false",
-      },
-    },
-    // Vue's runtime tree-shakes like Svelte's, so an entry counts the parts
-    // of it a bare app doesn't use, like `Teleport`.
-    app: [
-      `import { createApp, h } from "vue"`,
-      `createApp({ render: () => h("button", "App") }).mount(document.body)`,
-    ].join("\n"),
-  },
-  {
-    name: "solid",
-    options: {
-      external: ["solid-js", "solid-js/*", "@solidjs/*"],
-      conditions: ["module", "production"],
-      plugins: [solidFiles()],
-    },
-    app: `import "size:app.tsx"`,
-  },
-  {
-    name: "web",
-    // Importing an entry defines its elements, so a page imports whole
-    // entries. Behaviors with no elements, like `gesture`, come from core.
-    options: {},
-    defines: true,
-  },
-  {
-    name: "angular",
-    // Like React DOM, Angular's runtime is in the app already: an entry uses
-    // what templates and signals do. A production build turns `ngDevMode` off.
-    options: {
-      external: ["@angular/*", "rxjs", "rxjs/*"],
-      define: { ngDevMode: "false" },
-      plugins: [angularFiles()],
-    },
-  },
 ]
 
 // Field ships only with a Field: a control joins a field through a small
@@ -207,15 +142,13 @@ const minimalPages = {
     ],
   },
 }
-const minimalChecked = ["react", "vue", "svelte", "solid"]
+const minimalChecked = ["react"]
 
 // Core modules an entry must never bundle, by entry. A switch has no indicator
-// to animate and no live attributes. Svelte's adapter writes styles through
-// `kernel/live`, so its switch is checked by `minimalPages`.
+// to animate and no live attributes.
 const switchOnly = ["motion/presence", "kernel/live"]
 const absent = {
   "@ui-sdk/react/switch": switchOnly,
-  "@ui-sdk/vue/switch": switchOnly,
 }
 
 const budgets = flags.update ? {} : readJson(budgetFile)
@@ -327,8 +260,8 @@ function adapterEntries(adapter) {
   return entriesOf(adapter)
 }
 
-// Every subpath of an adapter but its root. An entry outside `src`, like
-// `@ui-sdk/vue/nuxt`, runs in a build tool, not in an app.
+// Every subpath of an adapter but its root. An entry outside `src` runs in a
+// build tool, not in an app.
 function entriesOf(adapter) {
   return Object.entries(readManifest(`packages/${adapter}`).exports)
     .filter(([key, file]) => key !== "." && file.startsWith("./src/"))
@@ -526,124 +459,6 @@ function sourceEntry(source) {
         contents: source,
         resolveDir: root,
       }))
-    },
-  }
-}
-
-// Compiles `.svelte` components and `.svelte.ts` runes modules for the client
-// the way `@sveltejs/vite-plugin-svelte` does in a production build. Svelte
-// strips the types in a component's script itself; a runes module loses its
-// types first, as Vite's TypeScript transform runs before the plugin. Every
-// entry bundles the same files, so each compiles once.
-//
-// It also serves `size:app.svelte`, the one component of a bare app.
-function svelteFiles() {
-  const options = (filename) => ({ filename, generate: "client", dev: false })
-  const component = (source, filename) =>
-    compile(source, { ...options(filename), css: "external" }).js.code
-  const runesModule = async (source, filename) => {
-    const { code } = filename.endsWith(".ts")
-      ? await transform(source, { loader: "ts" })
-      : { code: source }
-    return compileModule(code, options(filename)).js.code
-  }
-  const compiled = new Map()
-  const load = async (file, compileSource) => {
-    if (!compiled.has(file)) {
-      compiled.set(
-        file,
-        readFile(file, "utf8").then((source) => compileSource(source, file))
-      )
-    }
-    return { contents: await compiled.get(file), loader: "js" }
-  }
-  return {
-    name: "svelte",
-    setup(build) {
-      build.onResolve({ filter: /^size:app\.svelte$/ }, ({ path }) => ({
-        path,
-        namespace: "size-app",
-      }))
-      build.onLoad({ filter: /.*/, namespace: "size-app" }, () => ({
-        contents: component(
-          `<button onclick={() => {}}>App</button>`,
-          "App.svelte"
-        ),
-        resolveDir: root,
-        loader: "js",
-      }))
-      build.onLoad(
-        { filter: /\.svelte$/, namespace: "file" },
-        ({ path: file }) => load(file, component)
-      )
-      build.onLoad(
-        { filter: /\.svelte\.(js|ts)$/, namespace: "file" },
-        ({ path: file }) => load(file, runesModule)
-      )
-    },
-  }
-}
-
-// Serves each file of the Angular adapter as Angular's compiler writes it in
-// an app's production build. Every entry bundles the same files, so they
-// compile once, into `packages/angular/node_modules/.size`.
-function angularFiles() {
-  const packageDir = path.join(root, "packages/angular")
-  const source = path.join(packageDir, "src") + path.sep
-  execFileSync("npx", ["ngc", "-p", "tsconfig.size.json"], {
-    cwd: packageDir,
-    stdio: "inherit",
-  })
-  return {
-    name: "angular",
-    setup(build) {
-      build.onLoad(
-        { filter: /\.ts$/, namespace: "file" },
-        async ({ path: file }) => {
-          if (!file.startsWith(source)) {
-            return undefined
-          }
-          const compiled = path.join(
-            packageDir,
-            "node_modules/.size",
-            file.slice(source.length).replace(/\.ts$/, ".js")
-          )
-          return { contents: await readFile(compiled, "utf8"), loader: "js" }
-        }
-      )
-    },
-  }
-}
-
-// Compiles `.tsx` components for the client the way `@solidjs/vite-plugin`
-// does in a production build, then strips their types. It also serves
-// `size:app.tsx`, the one component of a bare app.
-function solidFiles() {
-  const options = { generate: "dom", hydratable: false, dev: false }
-  const app = `import { render } from "@solidjs/web"
-render(() => <button onClick={() => {}}>App</button>, document.body)`
-  return {
-    name: "solid",
-    setup(build) {
-      build.onResolve({ filter: /^size:app\.tsx$/ }, ({ path }) => ({
-        path,
-        namespace: "size-app",
-      }))
-      build.onLoad({ filter: /.*/, namespace: "size-app" }, () => ({
-        contents: compileSolid(app, { ...options, filename: "app.tsx" }).code,
-        resolveDir: root,
-        loader: "ts",
-      }))
-      build.onLoad(
-        { filter: /\.tsx$/, namespace: "file" },
-        async ({ path: file }) => ({
-          contents: compileSolid(await readFile(file, "utf8"), {
-            ...options,
-            filename: file,
-          }).code,
-          loader: "ts",
-        })
-      )
     },
   }
 }

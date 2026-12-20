@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/sink-uses.mjs && next dev --port ${DOCS_PORT:-5400}",
-    "build": "node scripts/web-releases.mjs && node scripts/sink-uses.mjs && next build",
+    "build": "node scripts/sink-uses.mjs && next build",
     "start": "next start --port ${DOCS_PORT:-5400}",
     "typecheck": "next typegen && node ../../scripts/tsgo.mjs --noEmit",
     "test": "vitest run"

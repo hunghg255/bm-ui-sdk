@@ -16,27 +16,23 @@
 // `@ui-sdk/core/internal/*`, fails in an app, even in a declaration no entry
 // reaches here. The consumers in `scripts/package-consumers/<package>/` are
 // checked each on its own, so a consumer sees only what its imports bring,
-// not a global another entry declares, like web's HTMLElementTagNameMap. An
+// not a global another entry declares. An
 // entry whose `types` file isn't in the tarball is listed with that path: a
 // build that stopped or a wrong `publishConfig.exports` path, which look the
 // same from here.
-// Node then imports every core, React and Vue entry, as an app's server would.
+// Node then imports every core and React entry, as an app's server would.
 // Every relative import in a packed module must name a file, since Node's
-// loader takes neither a folder nor a path without its extension. That covers
-// the packages Node can't import here, like Svelte's.
+// loader takes neither a folder nor a path without its extension.
 //
 // TypeScript runs with `strict`, `exactOptionalPropertyTypes` and
 // `skipLibCheck: false`, so an error in a shipped declaration fails here as it
 // does in the strictest app that checks its libraries. An error prints once,
 // under the first package that reaches it.
-// Angular's consumers build with its own compiler and strict templates,
-// which is what checks a template against the packed directives.
 // Every package is unpacked side by side, as an app installs an adapter with
 // `@ui-sdk/core` beside it. A package that needs another `@ui-sdk` package
 // takes it as a peer, never a dependency, so an app ends up with one copy.
 // Every package ships `docs/llms.txt`, which the setup prompts and the skill
-// point agents at, and the web package `docs/components.md`, which the Claude
-// Artifacts guide does, from `pnpm docs:packages`.
+// point agents at, from `pnpm docs:packages`.
 //
 // The release workflow and CI run it.
 import { execFileSync, spawnSync } from "node:child_process"
@@ -56,7 +52,6 @@ import {
 import { tmpdir } from "node:os"
 import path from "node:path"
 import { parseArgs } from "node:util"
-import { performCompilation } from "@angular/compiler-cli"
 import ts from "typescript"
 
 const root = path.resolve(import.meta.dirname, "..")
@@ -67,19 +62,12 @@ const { values: flags } = parseArgs({
 
 // What the emitted declarations import besides @ui-sdk. Each links to the
 // workspace's copy, and TypeScript follows the link, so their own
-// dependencies, like csstype or @vue/runtime-dom, resolve from there too.
+// dependencies, like csstype, resolve from there too.
 const peers = [
   "react",
   "react-dom",
   "@types/react",
   "@types/react-dom",
-  "vue",
-  "svelte",
-  "solid-js",
-  "@solidjs/web",
-  "@angular/core",
-  "@nuxt/kit",
-  "@nuxt/schema",
   "@types/node",
 ]
 
@@ -95,7 +83,7 @@ const compilerOptions = {
   // framework's globals fails instead of passing because they happen to load.
   types: [],
 }
-// Entries outside `src`, like `@ui-sdk/vue/nuxt`, run in a build tool on
+// Entries outside `src` run in a build tool on
 // Node. Their tools' own declarations aren't clean without `skipLibCheck`,
 // which those apps set, so only errors in ui-sdk's files count.
 const toolOptions = { ...compilerOptions, lib: ["es2022"], types: ["node"] }
@@ -103,8 +91,6 @@ const frameworkOptions = {
   // Core's consumers ship primitives, so their declarations have to emit too.
   core: { declaration: true, emitDeclarationOnly: true },
   react: { jsx: "react-jsx" },
-  // Solid 2 ships its JSX runtime in @solidjs/web, not solid-js.
-  solid: { jsx: "preserve", jsxImportSource: "@solidjs/web" },
 }
 
 if (flags.build) {
@@ -174,7 +160,7 @@ if (errorCount || missingCount) {
   process.exit(1)
 }
 console.log(
-  "\nEvery packed entry typechecks, every relative import names a file, and every core, React and Vue entry imports in Node."
+  "\nEvery packed entry typechecks, every relative import names a file, and every core and React entry imports in Node."
 )
 
 // Packs a package as it's published and unpacks it into the app's node_modules.
@@ -222,9 +208,6 @@ function checkPackage(name, manifest, manifests, reported) {
     writeEntryImports(name, manifest.name, subpaths, "entries.ts"),
     ...consumers,
   ].map((file) => typecheck(name, file))
-  if (name === "angular") {
-    checks.push(...consumers.map(typecheckTemplates))
-  }
   if (tools.length) {
     checks.push(
       typecheckTool(writeEntryImports(name, manifest.name, tools, "tools.ts"))
@@ -296,7 +279,7 @@ function listEntries(manifest) {
 }
 
 function findMissingDocs(name, manifest) {
-  return ["docs/llms.txt", ...(name === "web" ? ["docs/components.md"] : [])]
+  return ["docs/llms.txt"]
     .filter(
       (file) => !existsSync(path.join(app, "node_modules", manifest.name, file))
     )
@@ -370,10 +353,9 @@ function findUnresolvedImports(name, manifest) {
 }
 
 // Each entry that throws when Node imports it from the packed package, as an
-// app's server does. Svelte ships components to compile, web components need
-// a DOM, and Solid's server build comes through the `solid` condition.
+// app's server does.
 function findImportFailures(name, manifest, subpaths) {
-  if (!["core", "react", "vue"].includes(name)) {
+  if (!["core", "react"].includes(name)) {
     return []
   }
   const specifiers = subpaths.map((subpath) =>
@@ -452,20 +434,6 @@ function typecheck(name, file) {
     ...errors,
     ...ts.getPreEmitDiagnostics(ts.createProgram([file], options)),
   ]
-}
-
-// TypeScript alone never reads a template, so Angular's compiler builds the
-// file, as an app's build does.
-function typecheckTemplates(file) {
-  const { options, errors } = ts.convertCompilerOptionsFromJson(
-    { ...compilerOptions, noEmit: true },
-    app
-  )
-  const { diagnostics } = performCompilation({
-    rootNames: [file],
-    options: { ...options, strictTemplates: true },
-  })
-  return [...errors, ...diagnostics]
 }
 
 function typecheckTool(file) {

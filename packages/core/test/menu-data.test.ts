@@ -9,8 +9,6 @@ import { describe, expect, test } from "vitest"
 const packages = path.join(import.meta.dirname, "../..")
 const renderers = {
   react: { file: "react/src/menu.tsx", start: "function MenuItems" },
-  vue: { file: "vue/src/menu.ts", start: "const MenuItems" },
-  web: { file: "web/src/menu.ts", start: "function renderMenuItems" },
 }
 
 // Fields a renderer has no use for, with the reason.
@@ -20,12 +18,6 @@ const keywords = {
 }
 const unused: Record<string, Record<string, string>> = {
   react: keywords,
-  vue: keywords,
-  web: {
-    ...keywords,
-    "radio-group.name":
-      "Web components key a group by its element, so the name has nothing to key.",
-  },
 }
 
 // The fields of each item type, read from the core's types.
