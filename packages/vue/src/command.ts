@@ -59,7 +59,8 @@ const useCommand = () => useHandle(commandPrimitive)
 // The command a part is inside: its key, label and shortcut.
 const useItem = () =>
   useScope(commandPrimitive)?.around.item as
-    (() => { value: string; label?: string; shortcut?: string }) | undefined
+    | (() => { value: string; label?: string; shortcut?: string })
+    | undefined
 
 const parts = createParts(commandPrimitive, {
   input: "input",
@@ -238,7 +239,8 @@ const CommandItem = withElement(
     setup(props) {
       const generated = useId()
       const group = useScope(commandPrimitive)?.around.group?.().id as
-        string | undefined
+        | string
+        | undefined
       const inPage = inject(PageKey, undefined)
       const data = inject(DataKey, false)
       provideProps(commandPrimitive, "item", () => ({

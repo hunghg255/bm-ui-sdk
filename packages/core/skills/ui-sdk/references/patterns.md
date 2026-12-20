@@ -238,7 +238,9 @@ Declare them in the callback's type, with a one-line comment naming which aren't
 ```ts
 // "select-all" isn't in the shared vocabulary.
 export type DataGridValueChangeReason =
-  "item-press" | "list-navigation" | "select-all"
+  | "item-press"
+  | "list-navigation"
+  | "select-all"
 ```
 
 ## Stepper

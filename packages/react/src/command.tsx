@@ -234,7 +234,8 @@ function CommandShortcut({
   ...props
 }: PartProps<"span", CommandShortcutState> & CommandShortcutProps) {
   const inherited = useAround(commandPrimitive, "item")?.shortcut as
-    string | undefined
+    | string
+    | undefined
   return usePart(
     commandPrimitive,
     "shortcut",

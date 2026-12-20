@@ -8,6 +8,7 @@ Changes this fork makes on top of upstream UI SDK. Upstream's own changes are in
 Based on upstream `0.1.0-beta.24` (`8285d344`).
 
 ### Performance
+
 - **Checkbox, Switch** (`@bm-ui-sdk/react`): the hidden native `<input>` renders
   only when the control takes part in a form (in a checkbox group, or with `name`,
   `required`, `form`) or has a custom `render`. Mount of 300 default controls,
@@ -16,11 +17,25 @@ Based on upstream `0.1.0-beta.24` (`8285d344`).
   control no longer fires native `input`/`change` events for a wrapping `<form>`
   and isn't reset by a form reset; pass `hiddenInput` if you need that.
 
+- **Smaller app bundles from `dist`.** Built with tsdown (Rolldown), which
+  points each import at the module that defines it instead of going through
+  barrel modules. Vite app importing one component, gzip: Button 18.5 → 12.0 KB,
+  Checkbox 23.1 → 17.0 KB, Tabs 26.0 → 21.3 KB, Dialog 37.3 → 33.5 KB,
+  Select 56.0 → 52.8 KB, Menu 48.0 → 44.8 KB.
+
 ### Fixes
+
 - **Checkbox, Switch**: an author's `tabIndex` now reaches the control. Upstream
   always set `tabindex="0"`.
 
 ### Fork
+
 - Packed as `@bm-ui-sdk/core` and `@bm-ui-sdk/react` by `scripts/bm/pack.mjs`;
   the sources still import `@ui-sdk/*`.
+- Build: tsdown 0.23 + Rolldown 1.5 for core, react, vue and web, with
+  declarations from TypeScript 7.1.2 (was esbuild + tsc 5.9). Build time:
+  core 12.6 → 3.7 s, react 13.8 → 2.9 s, vue 16.5 → 4.9 s, web 11.6 → 2.6 s.
+  Same files, same exports, same "use client" placement.
+- Tooling: Vite 8.4.4, Rolldown 1.5.1, TypeScript 7.1.2; oxlint replaces ESLint
+  for React and Solid (ESLint stays for Vue and Svelte), oxfmt replaces Prettier.
 - Removed the upstream-only workflows (release, nightly, weekly, scheduled issue) and Dependabot.

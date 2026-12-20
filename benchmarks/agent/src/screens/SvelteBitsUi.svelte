@@ -124,9 +124,9 @@
         {#each channels as channel (channel.value)}
           <Accordion.Item value={channel.value}>
             <Accordion.Header>
-              <Accordion.Trigger class="button"
-                >{channel.label}</Accordion.Trigger
-              >
+              <Accordion.Trigger class="button">
+                {channel.label}
+              </Accordion.Trigger>
             </Accordion.Header>
             <Accordion.Content class="screen">
               {#each channel.notifications as item (item.value)}

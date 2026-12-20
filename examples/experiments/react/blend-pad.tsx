@@ -27,7 +27,11 @@ type BlendPadState = {
 }
 
 type BlendPadValueChangeReason =
-  "drag" | "track-press" | "step-key" | "item-press" | "imperative"
+  | "drag"
+  | "track-press"
+  | "step-key"
+  | "item-press"
+  | "imperative"
 
 type BlendPadOptions = {
   anchors: BlendAnchor[]

@@ -41,7 +41,8 @@ type TriggerLevel = {
 // The argument a level asks for, if it's an argument level.
 const argumentOf = (level: TriggerLevel | null) =>
   level?.item?.arguments?.[level.starts.length - 1] as
-    TriggerArgument | undefined
+    | TriggerArgument
+    | undefined
 
 // The level for a match the trigger itself makes.
 // check-code: allow return-type the empty array and object would infer as never[] and {}.

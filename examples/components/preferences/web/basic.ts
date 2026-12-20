@@ -47,7 +47,8 @@ function mount(root: HTMLElement) {
   }
   const choose = (event: MouseEvent) => {
     const next = (event.currentTarget as HTMLButtonElement).dataset.value as
-      "list" | "grid"
+      | "list"
+      | "grid"
     view.set(next, { reason: "press", event })
     log(root, `Saved the ${next} view`)
   }

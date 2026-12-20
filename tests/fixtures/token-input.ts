@@ -60,9 +60,14 @@ function tokenInputOptions() {
   return {
     value: params.get("value") ?? "",
     tokenDeletion: (params.get("deletion") ?? undefined) as
-      "whole" | "select" | "revert" | undefined,
+      | "whole"
+      | "select"
+      | "revert"
+      | undefined,
     submitShortcut: (params.get("shortcut") ?? undefined) as
-      "enter" | "mod+enter" | undefined,
+      | "enter"
+      | "mod+enter"
+      | undefined,
     copy: (params.get("copy") ?? undefined) as "codec" | "label" | undefined,
     pending: params.has("pending"),
     fail: params.has("fail"),

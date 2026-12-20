@@ -18,9 +18,7 @@ import {
           <button uiTabsTab value="notifications">الإشعارات</button>
           <span uiTabsIndicator></span>
         </div>
-        <div uiTabsPanel value="account">
-          عدّل اسمك وبريدك الإلكتروني وصورتك.
-        </div>
+        <div uiTabsPanel value="account">عدّل اسمك وبريدك الإلكتروني وصورتك.</div>
         <div uiTabsPanel value="password">
           غيّر كلمة المرور وفعّل التحقق بخطوتين.
         </div>

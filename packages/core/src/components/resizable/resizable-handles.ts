@@ -278,7 +278,8 @@ function setPageStyle(doc: Document, css: string) {
 
 function pageSheet(doc: Document) {
   const View = doc.defaultView as
-    (Window & { CSSStyleSheet: typeof CSSStyleSheet }) | null
+    | (Window & { CSSStyleSheet: typeof CSSStyleSheet })
+    | null
   try {
     const sheet = new View!.CSSStyleSheet()
     doc.adoptedStyleSheets = [...doc.adoptedStyleSheets, sheet]

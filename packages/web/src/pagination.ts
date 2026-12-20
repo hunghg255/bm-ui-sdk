@@ -94,7 +94,8 @@ function createEntry(list: Element, item: PaginationRangeItem) {
       : ":scope > template[data-ellipsis]"
   )
   const copy = template?.content.firstElementChild?.cloneNode(true) as
-    HTMLElement | undefined
+    | HTMLElement
+    | undefined
   if (!isPage) {
     if (copy) {
       return copy

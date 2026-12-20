@@ -1475,7 +1475,8 @@ function createAgent(
     const listed = new Set(fields.map((field) => field.ref))
     for (const entry of entries.values()) {
       const state = entry.instance.deref()?.get() as
-        Record<string, unknown> | undefined
+        | Record<string, unknown>
+        | undefined
       const key =
         state && fieldKey(stateKeys(entry, state).filter((key) => key in state))
       if (

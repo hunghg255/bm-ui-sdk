@@ -4,7 +4,7 @@ Write code a highly skilled team would be glad to read, review and extend. Reada
 
 ## Style
 
-- No semicolons. Double quotes. Lines up to 80 characters. Prettier formats every file: `pnpm format` checks, `pnpm format:write` fixes.
+- No semicolons. Double quotes. Lines up to 80 characters. oxfmt formats every file: `pnpm format` checks, `pnpm format:write` fixes.
 - Every `if`, `else`, `for` and `while` body goes in braces, even a one-line one. `pnpm lint` checks it (`scripts/check-braces.mjs`), and `pnpm format:write` adds them.
 - Comments are rare, at most three lines, and full sentences ending in a period. `pnpm lint` checks the length (`comment-length`).
 - Never annotate function return types; let them infer. One exception: a component's api gets a named type, `interface ComboboxApi extends ReturnType<typeof comboboxApiBody> {}`, and the function the primitive takes is typed with it, `const comboboxApi: (...args: Parameters<typeof comboboxApiBody>) => ComboboxApi = comboboxApiBody`. Without the name, declaration files repeat the whole api at every slot, which made core's types ten times their size. `pnpm lint` checks it (`named-api`).

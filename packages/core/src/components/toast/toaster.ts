@@ -18,14 +18,24 @@ import {
  * @stable
  */
 type ToastType =
-  "default" | "success" | "error" | "info" | "warning" | "loading"
+  | "default"
+  | "success"
+  | "error"
+  | "info"
+  | "warning"
+  | "loading"
 
 /**
  * Why a toast closed.
  * @stable
  */
 type ToastDismissReason =
-  "timeout" | "close-press" | "swipe" | "escape-key" | "action" | "imperative"
+  | "timeout"
+  | "close-press"
+  | "swipe"
+  | "escape-key"
+  | "action"
+  | "imperative"
 
 /**
  * What `onDismiss` receives. `cancel()` keeps the toast, like a swipe that snaps back.

@@ -44,7 +44,10 @@ function groupChecked(selected: readonly string[], all: readonly string[]) {
  * @stable
  */
 type CheckboxGroupValueChangeReason =
-  "item-press" | "reset" | "restore" | "imperative"
+  | "item-press"
+  | "reset"
+  | "restore"
+  | "imperative"
 
 /**
  * Options for every write method on a controller.

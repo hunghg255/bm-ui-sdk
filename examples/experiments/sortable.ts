@@ -17,7 +17,9 @@ import {
 import { createFlip } from "./flip"
 
 type SortableSelectedChangeReason =
-  "item-press" | "list-navigation" | "escape-key"
+  | "item-press"
+  | "list-navigation"
+  | "escape-key"
 
 type SortableOptions = {
   value?: string[]

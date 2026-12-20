@@ -521,7 +521,8 @@ function resizableApiBody(
   // reads the panels' props. This runs before any part hears the change, so
   // parts read it current.
   let shown:
-    { from: State; values: Pick<State, "sizes" | "handleValues"> } | undefined
+    | { from: State; values: Pick<State, "sizes" | "handleValues"> }
+    | undefined
   deriveState(context, ["sizes", "handleValues"], (state) => {
     const from = shown?.from
     if (!from || !shownKeys.every((key) => state[key] === from[key])) {

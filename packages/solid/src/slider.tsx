@@ -93,7 +93,8 @@ function joinRange(
 ) {
   let last: unknown
   let made:
-    ((merged: Record<string, any>, state: SliderState) => any) | undefined
+    | ((merged: Record<string, any>, state: SliderState) => any)
+    | undefined
   return {
     get render() {
       const render = props.render

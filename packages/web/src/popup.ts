@@ -126,7 +126,13 @@ const popupKinds = { container: "string" } as const
 
 // The controller every popup element exposes as its `api` property.
 const popupApi: (
-  "isOpen" | "setOpen" | "open" | "close" | "toggle" | "getPayload" | "focus"
+  | "isOpen"
+  | "setOpen"
+  | "open"
+  | "close"
+  | "toggle"
+  | "getPayload"
+  | "focus"
 )[] = ["isOpen", "setOpen", "open", "close", "toggle", "getPayload", "focus"]
 
 // The live `open` property, and the `open` attribute.

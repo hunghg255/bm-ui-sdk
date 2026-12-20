@@ -474,7 +474,8 @@ function position(
   const popup = createWriter(el)
   const style = getComputedStyle(el)
   let arrowWriter:
-    { el: HTMLElement; write: ReturnType<typeof createWriter> } | undefined
+    | { el: HTMLElement; write: ReturnType<typeof createWriter> }
+    | undefined
 
   let last = ""
   let insideAt = ""

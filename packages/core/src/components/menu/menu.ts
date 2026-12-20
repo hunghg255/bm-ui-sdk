@@ -84,7 +84,10 @@ type MenuDismissReason = Extract<MenuOpenChangeReason, DismissAttemptReason>
  * @stable
  */
 type MenuPayloadChangeReason =
-  "trigger-press" | "trigger-hover" | "shortcut" | "imperative"
+  | "trigger-press"
+  | "trigger-hover"
+  | "shortcut"
+  | "imperative"
 
 /**
  * Why a checkbox item wants to change.

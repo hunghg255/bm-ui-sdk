@@ -31,7 +31,9 @@ type AvatarLoadingStatus = "idle" | "loading" | "loaded" | "error"
  * @stable
  */
 type AvatarLoadingStatusChangeReason =
-  "image-load" | "image-error" | "src-change"
+  | "image-load"
+  | "image-error"
+  | "src-change"
 
 /**
  * The options `avatar` takes. A component takes them as props on its root.

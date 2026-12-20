@@ -65,7 +65,12 @@ import {
 
 /** How a popup was last opened. Decides where focus goes. */
 type PopupOpener =
-  "pointer" | "touch" | "keyboard" | "hover" | "imperative" | "initial"
+  | "pointer"
+  | "touch"
+  | "keyboard"
+  | "hover"
+  | "imperative"
+  | "initial"
 
 /**
  * Where focus goes. `"trigger"` follows the fallback chain: the trigger, the
@@ -644,7 +649,8 @@ function createPopupLayer<
   const { store } = options
   let bound: { el: HTMLElement; config: AttachConfig } | undefined
   let shown:
-    { el: HTMLElement; cleanup: () => void; backdrop?: HTMLElement } | undefined
+    | { el: HTMLElement; cleanup: () => void; backdrop?: HTMLElement }
+    | undefined
   let layer: Layer | undefined
   let closedByPress = false
   let stopExit: (() => void) | undefined

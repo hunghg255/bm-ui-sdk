@@ -80,7 +80,8 @@ const popularCountries = [
         <SelectList v-slot="{ state }">
           <template
             v-for="entry in state.items as (
-              (typeof countries)[number] | (typeof popularCountries)[number]
+              | (typeof countries)[number]
+              | (typeof popularCountries)[number]
             )[]"
             :key="'items' in entry ? entry.label : entry.value"
           >

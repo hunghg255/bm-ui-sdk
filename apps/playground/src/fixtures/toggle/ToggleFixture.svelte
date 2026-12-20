@@ -60,7 +60,8 @@
   // A Promise and the buttons that settle it.
   function gate() {
     let settle:
-      { resolve: () => void; reject: (reason: Error) => void } | undefined
+      | { resolve: () => void; reject: (reason: Error) => void }
+      | undefined
     return {
       wait: () =>
         new Promise<void>((resolve, reject) => (settle = { resolve, reject })),

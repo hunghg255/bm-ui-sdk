@@ -236,7 +236,8 @@ function listen(doc: Document, win: Window) {
   let touch: { x: number; y: number; target: Node } | undefined
 
   let pending:
-    { layer: Layer; target: Node; point: { x: number; y: number } } | undefined
+    | { layer: Layer; target: Node; point: { x: number; y: number } }
+    | undefined
 
   function plan(event: Event, target: Node, point: { x: number; y: number }) {
     const dismissed: Layer[] = []

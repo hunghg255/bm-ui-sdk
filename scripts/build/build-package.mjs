@@ -1,5 +1,5 @@
-// Builds the package in the current directory into `dist`: ES modules from
-// esbuild, declarations from tsc, then a check of the published manifest.
+// Builds the package in the current directory into `dist` with tsdown (Solid:
+// esbuild and tsc), then checks the published manifest.
 //
 //   node ../../scripts/build/build-package.mjs [--use-client] [--server <module>...] [--solid]
 //
@@ -13,8 +13,8 @@ import { emitDeclarations } from "./declarations.mjs"
 import { buildNuxtModule } from "./nuxt-module.mjs"
 import { findPublishProblems } from "./publish-manifest.mjs"
 import { findServerModuleProblems } from "./server-modules.mjs"
-import { transpile } from "./transpile.mjs"
 import { transpileSolid } from "./transpile-solid.mjs"
+import { tsdownBuild } from "./tsdown-build.mjs"
 
 const { values: flags } = parseArgs({
   options: {
@@ -32,15 +32,17 @@ const outDir = path.join(packageDir, "dist")
 rmSync(outDir, { recursive: true, force: true })
 if (flags.solid) {
   await transpileSolid({ packageDir, sourceDir, outDir })
+  emitDeclarations({ packageDir, sourceDir, outDir })
 } else {
-  await transpile({
+  // bm-ui-sdk: tsdown emits the modules and, with TypeScript 7.1, their declarations.
+  await tsdownBuild({
+    packageDir,
     sourceDir,
     outDir,
     useClient: flags["use-client"],
     serverModules: flags.server,
   })
 }
-emitDeclarations({ packageDir, sourceDir, outDir })
 for (const file of readdirSync(sourceDir, { recursive: true })) {
   if (file.endsWith(".css")) {
     cpSync(path.join(sourceDir, file), path.join(outDir, file))

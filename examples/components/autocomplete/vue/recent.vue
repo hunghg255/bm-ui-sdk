@@ -47,7 +47,8 @@ function announcement(change: ListAnnouncement) {
       <AutocompleteList v-slot="{ state }">
         <template
           v-for="entry in state.items as (
-            string | (typeof recentSearches)[number]
+            | string
+            | (typeof recentSearches)[number]
           )[]"
           :key="typeof entry === 'string' ? entry : entry.label"
         >

@@ -227,7 +227,8 @@ type SlotDefinition<State extends object, Api, Props, Public = {}> = SlotFields<
   SlotSchema<Props>
 
 type Keys<State> =
-  readonly HandledKey[] | ((state: State) => readonly HandledKey[])
+  | readonly HandledKey[]
+  | ((state: State) => readonly HandledKey[])
 
 // What a role asks of its slot and which ARIA it takes: whether it takes
 // focus, activates, moves with keys or can't be named, its role-specific

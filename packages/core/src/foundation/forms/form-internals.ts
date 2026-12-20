@@ -55,7 +55,8 @@ function formCallback(
     customMessages.set(el, args[0] as string)
   }
   const callback = callbacksOf.get(el)?.[type] as
-    ((...args: unknown[]) => void) | undefined
+    | ((...args: unknown[]) => void)
+    | undefined
   callback?.(...args)
   return !!callback
 }

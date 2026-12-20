@@ -133,7 +133,7 @@ function withTabIndex<State>(
   tag: string,
   render: RenderProp<State> | undefined,
   tabIndex: number | undefined
-): RenderProp<State> | undefined {
+) {
   if (tabIndex === undefined) {
     return render
   }

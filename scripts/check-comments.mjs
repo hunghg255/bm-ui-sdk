@@ -8,7 +8,7 @@ import path from "node:path"
 const maxLines = 3
 const sourceFile = /\.(ts|tsx|mts|js|mjs|vue|svelte)$/
 const toolDirective =
-  /^(\/\/\/|\/\/\s*(eslint|@ts-|check-code:|svelte-ignore|prettier-ignore))|^<!--\s*svelte-ignore|@__PURE__/
+  /^(\/\/\/|\/\/\s*(eslint|@ts-|check-code:|svelte-ignore|prettier-ignore|oxfmt-ignore))|^<!--\s*svelte-ignore|@__PURE__/
 const exampleCode = /^examples\/(?!scripts\/|experiments\/)[^/]+\/[^/]+\//
 
 // Files comment-length leaves alone, each with why.

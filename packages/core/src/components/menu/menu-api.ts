@@ -741,14 +741,16 @@ function menuApiBody(
 
   function radioValue(group: string) {
     const groupProps = props("radio-group", group) as
-      RadioGroupProps | undefined
+      | RadioGroupProps
+      | undefined
     const place = placeKey(group, groupProps)
     if (groupProps?.value !== undefined) {
       return groupProps.value
     }
     const { values } = store.get()
     const own = (values[`radio:${group}`] ?? (place && values[place])) as
-      string | undefined
+      | string
+      | undefined
     return own ?? groupProps?.defaultValue ?? null
   }
 
@@ -790,7 +792,8 @@ function menuApiBody(
     reason: MenuValueChangeReason = "item-press"
   ) {
     const groupProps = props("radio-group", group) as
-      RadioGroupProps | undefined
+      | RadioGroupProps
+      | undefined
     if (radioValue(group) === value) {
       return false
     }

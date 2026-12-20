@@ -49,11 +49,10 @@ import {
       </div>
       <div *uiComboboxContent>
         <div uiComboboxStatus #comboboxStatus="uiComboboxStatus">
-          {{ comboboxStatus.state().status === 'error'
-              ? 'Couldn't load movies.'
-              : comboboxStatus.state().loading
-                ? 'Searching…'
-                : comboboxStatus.state().count + ' ' + (comboboxStatus.state().count === 1 ? 'movie' : 'movies') }}
+          {{ comboboxStatus.state().status === 'error' ? 'Couldn't load movies.'
+          : comboboxStatus.state().loading ? 'Searching…' :
+          comboboxStatus.state().count + ' ' + (comboboxStatus.state().count ===
+          1 ? 'movie' : 'movies') }}
         </div>
         <div uiComboboxEmpty #comboboxEmpty="uiComboboxEmpty">
           @if (comboboxEmpty.state().empty && !comboboxEmpty.state().loading) {

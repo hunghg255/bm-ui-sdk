@@ -55,7 +55,8 @@ const idOf = (change: { ref: string; key: string }) =>
 const current = ({ ref, key }: { ref: string; key: string }) =>
   (
     registered.get(ref)?.instance.deref()?.get() as
-      Record<string, unknown> | undefined
+      | Record<string, unknown>
+      | undefined
   )?.[key]
 // check-code: allow return-type recursive, so TypeScript cannot infer it.
 const round = (value: unknown): unknown =>

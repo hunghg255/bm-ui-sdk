@@ -73,7 +73,11 @@ type CommandQueryChangeReason =
  * @stable
  */
 type CommandPagesChangeReason =
-  "item-press" | "shortcut" | "back" | "escape-key" | "imperative"
+  | "item-press"
+  | "shortcut"
+  | "back"
+  | "escape-key"
+  | "imperative"
 
 /**
  * What `onValueChange` receives besides the value: where the highlighted command is.

@@ -30,7 +30,8 @@ const examplesIn = (component: string, folder: string) =>
 // The order examples appear on each page, and how to open each one: the
 // trigger's name, or a function that opens it.
 type Open =
-  RegExp | ((preview: ReturnType<Page["locator"]>, page: Page) => Promise<void>)
+  | RegExp
+  | ((preview: ReturnType<Page["locator"]>, page: Page) => Promise<void>)
 
 const pages: Record<
   string,

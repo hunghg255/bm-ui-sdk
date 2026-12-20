@@ -65,7 +65,9 @@ type DatePickerValueChangeReason =
  * @stable
  */
 type DatePickerMonthChangeReason =
-  CalendarMonthChangeReason | "input-commit" | "preset-press"
+  | CalendarMonthChangeReason
+  | "input-commit"
+  | "preset-press"
 
 /**
  * Why a date picker's popup opened or closed.

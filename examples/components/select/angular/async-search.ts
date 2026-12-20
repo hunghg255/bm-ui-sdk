@@ -103,11 +103,9 @@ const countryList = [
             }
           </div>
           <div uiSelectStatus #selectStatus="uiSelectStatus">
-            {{ selectStatus.state().loading
-                ? 'Loading…'
-                : selectStatus.state().status === 'error'
-                  ? 'Couldn't load countries.'
-                  : selectStatus.state().count + ' shown' }}
+            {{ selectStatus.state().loading ? 'Loading…' :
+            selectStatus.state().status === 'error' ? 'Couldn't load countries.'
+            : selectStatus.state().count + ' shown' }}
           </div>
         </div>
       </ng-container>

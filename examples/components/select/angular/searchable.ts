@@ -136,7 +136,8 @@ class Example {
 
   itemsOf(items: unknown) {
     return items as (
-      (typeof countries)[number] | (typeof popularCountries)[number]
+      | (typeof countries)[number]
+      | (typeof popularCountries)[number]
     )[]
   }
 

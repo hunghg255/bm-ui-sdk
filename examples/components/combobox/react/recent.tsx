@@ -72,7 +72,8 @@ function Example() {
           {(state) =>
             (
               state.items as (
-                (typeof countries)[number] | (typeof recentCountries)[number]
+                | (typeof countries)[number]
+                | (typeof recentCountries)[number]
               )[]
             ).map((entry) =>
               "items" in entry ? (

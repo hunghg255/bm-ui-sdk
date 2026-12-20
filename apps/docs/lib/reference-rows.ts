@@ -274,7 +274,8 @@ function controllerRows({ path: file, name }: { path: string; name: string }) {
         ? signature.parameters
             .map((parameter) => {
               const declaration = parameter.valueDeclaration as
-                ts.ParameterDeclaration | undefined
+                | ts.ParameterDeclaration
+                | undefined
               return `${parameter.name}${declaration?.questionToken ? "?" : ""}`
             })
             .join(", ")

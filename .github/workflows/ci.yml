@@ -59,15 +59,16 @@ jobs:
       - name: Lint
         run: pnpm lint
 
-      # Prettier on every file.
+      # oxfmt on every file.
       - name: Format
         run: pnpm format
 
       - name: Typecheck
         run: pnpm typecheck
 
-      # Each framework's own lint rules. Errors from before this check ran are
-      # listed in eslint-suppressions.json, so only new ones fail.
+      # Each framework's own lint rules: oxlint, then ESLint for Vue and Svelte.
+      # Older errors are switched off per file in .oxlintrc.json and
+      # eslint-suppressions.json, so only new ones fail.
       - name: Framework lint
         run: pnpm lint:idioms
 

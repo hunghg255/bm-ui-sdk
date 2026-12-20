@@ -35,7 +35,11 @@ import { createChange } from "../../foundation/kernel/input-source"
  * @stable
  */
 type PasswordInputVisibleChangeReason =
-  "toggle-press" | "form-submit" | "reset" | "page-hide" | "imperative"
+  | "toggle-press"
+  | "form-submit"
+  | "reset"
+  | "page-hide"
+  | "imperative"
 
 /**
  * Reads, writes, shows and hides a password input from anywhere. Pass it as the `controller` option.

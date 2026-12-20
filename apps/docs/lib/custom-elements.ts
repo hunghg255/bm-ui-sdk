@@ -804,7 +804,8 @@ async function describeElements() {
       )
       const typed = property(typedPart ?? element?.events, event)
       const typeNode = typed?.symbol.valueDeclaration as
-        ts.PropertySignature | undefined
+        | ts.PropertySignature
+        | undefined
       const type = typeNode?.type
         ? oneLine(typeNode.type.getText())
         : typed

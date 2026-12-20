@@ -195,7 +195,9 @@ function toggleOptions() {
   const orientation = params.get("orientation")
   return {
     orientation: (orientation ?? undefined) as
-      "horizontal" | "vertical" | undefined,
+      | "horizontal"
+      | "vertical"
+      | undefined,
     deselectable: params.get("deselectable") !== "false",
     loop: params.get("loop") !== "false",
     disabled: params.has("disabled"),
@@ -222,7 +224,9 @@ function treeOptions() {
   const params = new URLSearchParams(location.search)
   const list = (name: string) => params.get(name)?.split(",").filter(Boolean)
   const mode = (params.get("selection") ?? "single") as
-    "none" | "single" | "multiple"
+    | "none"
+    | "single"
+    | "multiple"
   const selected = list("default")
   return {
     mode,
@@ -231,10 +235,14 @@ function treeOptions() {
     defaultExpanded: list("expanded") ?? [],
     checkable: params.has("checkable"),
     checkStrategy: (params.get("strategy") ?? "leaf") as
-      "leaf" | "trunk" | "branch" | "independent",
+      | "leaf"
+      | "trunk"
+      | "branch"
+      | "independent",
     current: params.get("current") ?? undefined,
     activation: (params.get("activation") ?? "manual") as
-      "automatic" | "manual",
+      | "automatic"
+      | "manual",
     disabled: params.has("disabled"),
     keepMounted: params.has("keep-mounted"),
     hiddenUntilFound: params.has("hidden-until-found"),

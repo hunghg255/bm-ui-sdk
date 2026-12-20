@@ -8,12 +8,13 @@
 //                            `measures` or `why` is empty.
 //
 // Node strips budgets.ts's types itself, so this needs no dependency beyond
-// prettier, which formats the catalog like the rest of the repo.
+// oxfmt, which formats the catalog like the rest of the repo.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
 import { pathToFileURL } from "node:url"
 import { parseArgs } from "node:util"
-import { format, resolveConfig } from "prettier"
+
+import { formatText } from "./format-text.mjs"
 
 const root = path.resolve(import.meta.dirname, "..")
 const budgetsFile = path.join(root, "tests/perf/budgets.ts")
@@ -415,6 +416,5 @@ function runCommand({ file, titles }) {
 }
 
 async function formatMarkdown(markdown) {
-  const options = (await resolveConfig(readmeFile)) ?? {}
-  return format(markdown, { ...options, parser: "markdown" })
+  return formatText(readmeFile, markdown)
 }

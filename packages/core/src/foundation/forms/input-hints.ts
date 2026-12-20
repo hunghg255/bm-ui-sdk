@@ -6,7 +6,13 @@
  * @experimental
  */
 type EnterKeyHint =
-  "enter" | "done" | "go" | "next" | "previous" | "search" | "send"
+  | "enter"
+  | "done"
+  | "go"
+  | "next"
+  | "previous"
+  | "search"
+  | "send"
 
 /**
  * The kinds of field `inputHints` knows.

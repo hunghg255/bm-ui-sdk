@@ -110,7 +110,8 @@ function emit(event: DevEvent) {
     history.layers = event.stack
   }
   const hook = (globalThis as Record<symbol, unknown>)[hookKey] as
-    { emit?: (event: DevEvent) => void } | undefined
+    | { emit?: (event: DevEvent) => void }
+    | undefined
   hook?.emit?.(event)
 }
 

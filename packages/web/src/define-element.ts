@@ -155,7 +155,11 @@ const semantics = ["role", "aria-disabled"]
  * @stable
  */
 type AttributeType =
-  "boolean" | "number" | "string" | "list" | ((value: string | null) => unknown)
+  | "boolean"
+  | "number"
+  | "string"
+  | "list"
+  | ((value: string | null) => unknown)
 
 /**
  * An attribute's value as an option. Missing attributes are undefined, so the
@@ -525,7 +529,8 @@ const instances = new WeakMap<Element, PrimitiveInstance>()
 // holds every primitive's instances, so the caller names the api it expects.
 function instanceOf<Api = unknown>(el: Element | null | undefined) {
   return (el ? instances.get(el) : undefined) as
-    (PrimitiveInstance & { api: Api }) | undefined
+    | (PrimitiveInstance & { api: Api })
+    | undefined
 }
 
 // Controller methods that leave the state as it is.
@@ -2546,7 +2551,8 @@ function partElement<P extends Primitive>(
   const slotSchema = (schema.slots[slot] ??
     (options.feature?.slots[slot] &&
       ((options.feature.slots[slot] as { props?: object }).props ?? {}))) as
-    Record<string, PropSpec> | undefined
+    | Record<string, PropSpec>
+    | undefined
   if (!slotSchema) {
     throw new Error(`<${tag}>: ${primitive.name} has no ${slot} slot.`)
   }

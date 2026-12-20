@@ -52,7 +52,10 @@ type HoverCardOpenChangeReason =
  * @stable
  */
 type HoverCardPayloadChangeReason =
-  "trigger-hover" | "trigger-focus" | "trigger-press" | "imperative"
+  | "trigger-hover"
+  | "trigger-focus"
+  | "trigger-press"
+  | "imperative"
 
 /**
  * Opens, closes and inspects a hover card from outside it, and connects

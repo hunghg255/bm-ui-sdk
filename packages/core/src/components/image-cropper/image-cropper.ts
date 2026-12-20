@@ -77,7 +77,14 @@ type ImageCropperFlipDirection = "horizontal" | "vertical"
  * @experimental
  */
 type ImageCropperHandlePosition =
-  "n" | "e" | "s" | "w" | "ne" | "nw" | "se" | "sw"
+  | "n"
+  | "e"
+  | "s"
+  | "w"
+  | "ne"
+  | "nw"
+  | "se"
+  | "sw"
 
 /**
  * Sets and inspects an image cropper from outside it. Pass it as the `controller` option.

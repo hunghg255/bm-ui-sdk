@@ -50,7 +50,9 @@ function navigationMenuOptions() {
     params.has(name) ? Number(params.get(name)) : undefined
   const container = params.get("container")
   const orientation = params.get("orientation") as
-    "horizontal" | "vertical" | null
+    | "horizontal"
+    | "vertical"
+    | null
   return {
     delay: number("delay") ?? 50,
     closeDelay: number("closeDelay") ?? 50,

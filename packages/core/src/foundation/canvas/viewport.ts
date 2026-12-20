@@ -27,7 +27,8 @@ type CanvasRect = { left: number; top: number; right: number; bottom: number }
  * @experimental
  */
 type ViewportPadding =
-  number | { top?: number; right?: number; bottom?: number; left?: number }
+  | number
+  | { top?: number; right?: number; bottom?: number; left?: number }
 
 /**
  * Why the viewport moved.

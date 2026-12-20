@@ -25,7 +25,8 @@ vi.mock("../src/define-element", async (original) => {
   const module = await original<typeof import("../src/define-element")>()
   const record = (
     options?:
-      string | { tag: string; target?: (el: HTMLElement) => HTMLElement | null }
+      | string
+      | { tag: string; target?: (el: HTMLElement) => HTMLElement | null }
   ) => {
     if (typeof options === "object" && options.target) {
       targets.set(options.tag, options.target)

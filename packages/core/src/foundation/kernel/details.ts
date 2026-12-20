@@ -7,7 +7,13 @@
  * @stable
  */
 type ChangeSource =
-  "mouse" | "touch" | "pen" | "keyboard" | "virtual" | "programmatic" | "agent"
+  | "mouse"
+  | "touch"
+  | "pen"
+  | "keyboard"
+  | "virtual"
+  | "programmatic"
+  | "agent"
 
 /**
  * Every reason a change can report, what it means, and the DOM event behind
