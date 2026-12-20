@@ -35,7 +35,6 @@
 // point agents at, from `pnpm docs:packages`.
 //
 // The release workflow and CI run it.
-import { execFileSync, spawnSync } from "node:child_process"
 import {
   cpSync,
   existsSync,
@@ -51,6 +50,7 @@ import {
 } from "node:fs"
 import { tmpdir } from "node:os"
 import path from "node:path"
+import { execFileSync, spawnSync } from "./bm/spawn.mjs"
 import { parseArgs } from "node:util"
 import ts from "typescript"
 
@@ -179,13 +179,13 @@ function install(name) {
   )
   const target = path.join(app, "node_modules", packageName)
   mkdirSync(target, { recursive: true })
-  execFileSync("tar", [
-    "-xzf",
-    output.trim().split("\n").at(-1),
-    "-C",
-    target,
-    "--strip-components=1",
-  ])
+  // Relative, since GNU tar (Git for Windows') reads D:\... as a remote host.
+  const tarball = path.resolve(packageDir, output.trim().split("\n").at(-1))
+  execFileSync(
+    "tar",
+    ["-xzf", path.basename(tarball), "-C", target, "--strip-components=1"],
+    { cwd: path.dirname(tarball) }
+  )
   return JSON.parse(readFileSync(path.join(target, "package.json"), "utf8"))
 }
 

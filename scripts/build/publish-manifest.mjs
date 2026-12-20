@@ -96,10 +96,16 @@ function wildcardMatches(packageDir, pattern) {
     packageDir,
     prefix.slice(0, prefix.lastIndexOf("/"))
   )
-  return readdirSync(searchDir, { recursive: true })
-    .map((file) => `./${path.relative(packageDir, path.join(searchDir, file))}`)
-    .filter((file) => file.startsWith(prefix) && file.endsWith(suffix))
-    .map((file) => file.slice(prefix.length, file.length - suffix.length))
+  return (
+    readdirSync(searchDir, { recursive: true })
+      // Forward slashes, like the pattern, on Windows too.
+      .map(
+        (file) =>
+          `./${path.relative(packageDir, path.join(searchDir, file)).split(path.sep).join("/")}`
+      )
+      .filter((file) => file.startsWith(prefix) && file.endsWith(suffix))
+      .map((file) => file.slice(prefix.length, file.length - suffix.length))
+  )
 }
 
 export { findPublishProblems }
