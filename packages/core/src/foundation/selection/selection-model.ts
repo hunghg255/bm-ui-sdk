@@ -54,7 +54,9 @@ function createKeySelection<Reason extends string>(config: {
     ) {
       const list = order()
       if (!anchor || !list.includes(anchor.key)) {
-        anchor = { key: from ?? to, base: keys() }
+        // A `from` that left the list, like a removed anchor, would range over nothing.
+        const start = from !== null && list.includes(from) ? from : to
+        anchor = { key: start, base: keys() }
       }
       const next = rangeSelection(list, anchor, to, { additive, selectable })
       if (!isSameKeys(next, keys())) {
