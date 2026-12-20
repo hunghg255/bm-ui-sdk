@@ -25,17 +25,21 @@ Not affiliated with Vercel. Upstream's docs are at [ui-sdk.dev](https://ui-sdk.d
 npm install bm-ui-sdk-react bm-ui-sdk-core
 ```
 
-Code written for upstream keeps its `@ui-sdk/*` imports if you install the
-fork under upstream's names, as bm-ui does:
+Import from `bm-ui-sdk-core` and `bm-ui-sdk-react`, as bm-ui does, and pin
+both to the same version:
 
 ```json
 {
   "dependencies": {
-    "@ui-sdk/core": "npm:bm-ui-sdk-core@0.1.0-beta.24-bm.2",
-    "@ui-sdk/react": "npm:bm-ui-sdk-react@0.1.0-beta.24-bm.2"
+    "bm-ui-sdk-core": "0.1.0-beta.24-bm.3",
+    "bm-ui-sdk-react": "0.1.0-beta.24-bm.3"
   }
 }
 ```
+
+Don't install them under upstream's names (`"@ui-sdk/core": "npm:bm-ui-sdk-core@…"`):
+`bm-ui-sdk-react` depends on `bm-ui-sdk-core` by its own name, so npm would
+install core twice, under both names.
 
 Each package ships its docs as Markdown in `docs/`, and core ships the agent
 skill in `skills/ui-sdk/`.
