@@ -1,39 +1,44 @@
-> **bm-ui-sdk** is a fork of [UI SDK](https://github.com/vercel-labs/ui), published as
-> `@bm-ui-sdk/core` and `@bm-ui-sdk/react` for [bm-ui](https://github.com/BM-Hospital/bm-ui).
-> It is based on upstream `0.1.0-beta.24` (commit `8285d344`, tag `sdk-v0.1.0-beta.24`).
-> Only core and React are kept: the Vue, Svelte, Solid, Web Components and Angular
-> adapters below are upstream's and aren't in this repository.
-> See [UPSTREAM.md](./UPSTREAM.md) for syncing and publishing, and
-> [BM-CHANGELOG.md](./BM-CHANGELOG.md) for what we changed. Not affiliated with Vercel.
+# bm-ui-sdk
 
-# UI SDK
+A fork of [UI SDK](https://github.com/vercel-labs/ui) (Apache-2.0) for
+[bm-ui](https://github.com/BM-Hospital/bm-ui): keyboard navigation, focus,
+selection, dismissal, popups, drag and drop and the ARIA they need, in
+`@bm-ui-sdk/core`, with the React adapter `@bm-ui-sdk/react`.
 
-A library of behaviors for agents to build and drive the next generation of user interfaces.
+Not affiliated with Vercel. Upstream's docs are at [ui-sdk.dev](https://ui-sdk.dev/docs).
 
-Keyboard navigation, focus, selection, dismissal, popups, drag and drop and the ARIA they need live in `@ui-sdk/core`, with adapters for React, Vue, Svelte, Solid, Web Components and Angular.
+## How it differs from upstream
 
-<picture>
-  <source media="(prefers-color-scheme: dark)" srcset="./assets/behaviors-dark.svg">
-  <img alt="An environment selector split into three behaviors: createPopup, createSelection and createTypeahead." src="./assets/behaviors-light.svg">
-</picture>
+|                  |                                                                                                                                                             |
+| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Base             | upstream `0.1.0-beta.24`, commit [`8285d344`](https://github.com/vercel-labs/ui/commit/8285d3442736d1a6d26a31c2f34d5672a5e254be)                            |
+| Packages         | `core` and `react` only; the Vue, Svelte, Solid, Web Components and Angular adapters are removed                                                            |
+| Build            | tsdown on Rolldown, declarations from TypeScript 7.1 (upstream: esbuild + tsc 5.9). Smaller app bundles, 3–5× faster builds                                 |
+| Lint and format  | oxlint and oxfmt (upstream: ESLint and Prettier)                                                                                                            |
+| Behavior changes | Checkbox and Switch render their hidden input only when they take part in a form, and take an author's `tabIndex`. See [BM-CHANGELOG.md](./BM-CHANGELOG.md) |
 
-**[Read the docs](https://ui-sdk.dev/docs)**
+[UPSTREAM.md](./UPSTREAM.md) says how to sync with upstream and how to publish.
 
 ## Install
 
-UI SDK is in beta. Install core and the adapter for your framework:
-
 ```bash
-npm install @ui-sdk/react @ui-sdk/core
+npm install @bm-ui-sdk/react @bm-ui-sdk/core
 ```
 
-For other frameworks, swap `@ui-sdk/react` for `@ui-sdk/vue`, `@ui-sdk/svelte`, `@ui-sdk/solid`, `@ui-sdk/web` or `@ui-sdk/angular`.
+Code written for upstream keeps its `@ui-sdk/*` imports if you install the
+fork under upstream's names, as bm-ui does:
 
-Then give your agent the UI SDK skill:
-
-```bash
-npx skills@latest add vercel-labs/ui --skill ui-sdk
+```json
+{
+  "dependencies": {
+    "@ui-sdk/core": "npm:@bm-ui-sdk/core@0.1.0-beta.24-bm.1",
+    "@ui-sdk/react": "npm:@bm-ui-sdk/react@0.1.0-beta.24-bm.1"
+  }
+}
 ```
+
+Each package ships its docs as Markdown in `docs/`, and core ships the agent
+skill in `skills/ui-sdk/`.
 
 ## Example
 
@@ -42,7 +47,7 @@ Every component in UI SDK is built from behaviors. You start by creating the pri
 Don't worry, you don't need to learn how to write this. Your agents will. And we made them really good at it.
 
 ```ts
-import { createFocusRecovery, definePrimitive } from "@ui-sdk/core"
+import { createFocusRecovery, definePrimitive } from "@bm-ui-sdk/core"
 
 const searchField = definePrimitive({
   name: "search-field",
@@ -71,12 +76,10 @@ const searchField = definePrimitive({
 export { searchField }
 ```
 
-Then render it in your framework with `createParts`. The parts are the same in every one.
-
-### React
+Then render it in React with `createParts`:
 
 ```tsx
-import { createParts } from "@ui-sdk/react/primitive"
+import { createParts } from "@bm-ui-sdk/react/primitive"
 import { searchField } from "./search-field"
 
 const parts = createParts(searchField, { input: "input", clear: "button" })
@@ -97,148 +100,31 @@ function Search() {
 export { Search }
 ```
 
-### Vue
+## Develop
 
-```vue
-<script setup lang="ts">
-import { createParts } from "@ui-sdk/vue/primitive"
-import { searchField } from "./search-field"
+Node 22+ and pnpm 10 (`corepack pnpm@10.34.5`).
 
-const parts = createParts(searchField, { input: "input", clear: "button" })
-
-const SearchField = parts.Root
-const SearchFieldInput = parts.Input
-const SearchFieldClear = parts.Clear
-</script>
-
-<template>
-  <SearchField>
-    <SearchFieldInput placeholder="Search" />
-    <SearchFieldClear>Clear</SearchFieldClear>
-  </SearchField>
-</template>
+```bash
+pnpm install
+pnpm build              # packages/core and packages/react, with tsdown
+pnpm typecheck
+pnpm lint && pnpm lint:idioms && pnpm format
+(cd packages/core && npx vitest run)
+(cd packages/react && npx vitest run)
+pnpm playground         # every fixture, on http://localhost:5300
+pnpm test               # Playwright, React projects
+node scripts/bm/pack.mjs   # the tarballs to publish, in .bm-publish/
 ```
 
-### Svelte
+[CONTRIBUTING.md](CONTRIBUTING.md) and `contributing/` are upstream's guides,
+and still describe how code is written here.
 
-```svelte
-<script lang="ts">
-  import { createParts } from "@ui-sdk/svelte/primitive"
-  import { searchField } from "./search-field"
+## Issues and security
 
-  const parts = createParts(searchField, { input: "input", clear: "button" })
+Report bugs in this fork on [its issues](https://github.com/hunghg255/bm-ui-sdk/issues).
+A vulnerability that is also in upstream UI SDK goes to Vercel, as
+[SECURITY.md](SECURITY.md) says.
 
-  const SearchField = parts.Root
-  const SearchFieldInput = parts.Input
-  const SearchFieldClear = parts.Clear
-</script>
+## License
 
-<SearchField>
-  <SearchFieldInput placeholder="Search" />
-  <SearchFieldClear>Clear</SearchFieldClear>
-</SearchField>
-```
-
-### Solid
-
-```tsx
-import { createParts } from "@ui-sdk/solid/primitive"
-import { searchField } from "./search-field"
-
-const parts = createParts(searchField, { input: "input", clear: "button" })
-
-const SearchField = parts.Root
-const SearchFieldInput = parts.Input
-const SearchFieldClear = parts.Clear
-
-function Search() {
-  return (
-    <SearchField>
-      <SearchFieldInput placeholder="Search" />
-      <SearchFieldClear>Clear</SearchFieldClear>
-    </SearchField>
-  )
-}
-
-export { Search }
-```
-
-### Web Components
-
-Register a custom element for each part:
-
-```ts
-import { createParts, wrappedButton, wrappedChild } from "@ui-sdk/web"
-import { searchField } from "./search-field"
-
-createParts(searchField, {
-  root: "search-field",
-  input: { tag: "search-field-input", target: wrappedChild("input") },
-  clear: { tag: "search-field-clear", target: wrappedButton },
-})
-```
-
-Then use them in your HTML:
-
-```html
-<search-field>
-  <search-field-input><input placeholder="Search" /></search-field-input>
-  <search-field-clear><button>Clear</button></search-field-clear>
-</search-field>
-```
-
-### Angular
-
-Write a directive for each part:
-
-```ts
-import { Directive, inject } from "@angular/core"
-import { usePart, usePrimitive } from "@ui-sdk/angular/primitive"
-import { searchField } from "./search-field"
-
-@Directive({ selector: "[appSearchField]" })
-export class SearchField {
-  readonly handle = usePrimitive(searchField, () => ({}))
-}
-
-@Directive({ selector: "[appSearchFieldInput]" })
-export class SearchFieldInput {
-  constructor() {
-    usePart(inject(SearchField).handle, "input")
-  }
-}
-
-@Directive({ selector: "[appSearchFieldClear]" })
-export class SearchFieldClear {
-  constructor() {
-    usePart(inject(SearchField).handle, "clear")
-  }
-}
-```
-
-Then put them on your own elements:
-
-```html
-<ng-container appSearchField>
-  <input appSearchFieldInput placeholder="Search" />
-  <button *appSearchFieldClear>Clear</button>
-</ng-container>
-```
-
-## Contributing
-
-Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) to get the repo
-running locally and land a change, and use
-[issues](https://github.com/vercel-labs/ui/issues) to report bugs. By
-participating, you agree to our [Code of Conduct](CODE_OF_CONDUCT.md).
-
-## Security
-
-Please do not open public issues for security vulnerabilities. Instead, follow
-[SECURITY.md](SECURITY.md) and report responsibly to
-[responsible.disclosure@vercel.com](mailto:responsible.disclosure@vercel.com).
-
-## Beta terms
-
-UI SDK is currently in beta and subject to the [Vercel beta terms](https://vercel.com/docs/release-phases/public-beta-agreement);
-the framework, APIs, documentation, and behavior may change before general availability.
+Apache-2.0, as upstream. See [LICENSE](LICENSE) and [NOTICE](NOTICE).
