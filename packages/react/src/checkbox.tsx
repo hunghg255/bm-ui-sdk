@@ -51,8 +51,18 @@ function Checkbox({
   disabled,
   name,
   render,
+  hiddenInput,
   ...props
-}: Omit<CheckboxOptions, "group"> & ButtonControlProps<CheckboxState>) {
+}: Omit<CheckboxOptions, "group"> &
+  ButtonControlProps<CheckboxState> & {
+    /**
+     * Whether to render the hidden native input. By default it renders only
+     * when the checkbox takes part in a form (in a group, or with `name`,
+     * `required` or `form`) or has a custom `render`. Set `true` for a nameless
+     * checkbox that still needs native `change` events or a form reset.
+     */
+    hiddenInput?: boolean
+  }) {
   const group = React.useContext(CheckboxGroupContext)
   // A checkbox in a field of its own is that field's control. In the group's field, the group is.
   const nearest = React.useContext(FieldContext)
@@ -60,13 +70,29 @@ function Checkbox({
   const fieldControl = useJoinField(
     group && nearest === groupField ? null : nearest
   )
+  const formName = name ?? (group ? undefined : fieldControl?.name)
+  // bm-ui-sdk: the hidden input costs more than half of a checkbox's mount, so
+  // it renders only when the checkbox takes part in a form.
+  const withInput =
+    hiddenInput ??
+    (!!group ||
+      formName !== undefined ||
+      !!props.required ||
+      props.form !== undefined ||
+      // A custom element may not be labelable: a label then reaches the input.
+      render !== undefined)
   return (
     <parts.Root
       {...props}
       disabled={disabled || fieldControl?.disabled}
-      name={name ?? (group ? undefined : fieldControl?.name)}
+      name={formName}
       group={group ? reading(group, () => group.api) : undefined}
-      render={controlRender(fieldControl, "button", render, <CheckboxInput />)}
+      render={controlRender(
+        fieldControl,
+        "button",
+        render,
+        withInput ? <CheckboxInput /> : undefined
+      )}
     />
   )
 }

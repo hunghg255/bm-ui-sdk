@@ -25,15 +25,40 @@ function Switch({
   disabled,
   name,
   render,
+  hiddenInput,
   ...props
-}: SwitchOptions & ButtonControlProps<SwitchState>) {
+}: SwitchOptions &
+  ButtonControlProps<SwitchState> & {
+    /**
+     * Whether to render the hidden native input. By default it renders only
+     * when the switch takes part in a form (with `name`, `required` or `form`)
+     * or has a custom `render`. Set `true` for a nameless switch that still
+     * needs native `change` events or a form reset.
+     */
+    hiddenInput?: boolean
+  }) {
   const field = useFieldControl()
+  const formName = name ?? field?.name
+  // bm-ui-sdk: the hidden input costs more than half of a switch's mount, so
+  // it renders only when the switch takes part in a form.
+  const withInput =
+    hiddenInput ??
+    (formName !== undefined ||
+      !!props.required ||
+      props.form !== undefined ||
+      // A custom element may not be labelable: a label then reaches the input.
+      render !== undefined)
   return (
     <parts.Root
       {...props}
       disabled={disabled || field?.disabled}
-      name={name ?? field?.name}
-      render={controlRender(field, "button", render, <SwitchInput />)}
+      name={formName}
+      render={controlRender(
+        field,
+        "button",
+        render,
+        withInput ? <SwitchInput /> : undefined
+      )}
     />
   )
 }
