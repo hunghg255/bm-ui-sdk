@@ -118,18 +118,43 @@ pnpm check:packages
 cd tests && npx playwright test --project=react --project=react-ssr --project=react-data
 ```
 
-## Publishing (by a person)
+## Publishing
+
+Pushing a `bm-v<version>` tag publishes to npm (`.github/workflows/publish.yml`,
+with the `NPM_TOKEN` secret):
 
 ```bash
-node scripts/bm/pack.mjs           # builds, renames, writes .bm-publish/*.tgz
-npm publish .bm-publish/bm-ui-sdk-core-<version>.tgz --access public --tag beta
-npm publish .bm-publish/bm-ui-sdk-react-<version>.tgz --access public --tag beta
-git tag -a bm-v<version> -m "Published <version>" && git push origin bm-v<version>
+# 1. Set "version" in bm-release.json, like 0.1.0-beta.24-bm.2, and note it in BM-CHANGELOG.md.
+git commit -am "Release 0.1.0-beta.24-bm.2" && git push origin main
+# 2. Tag that commit and push the tag.
+git tag -a bm-v0.1.0-beta.24-bm.2 -m "Release 0.1.0-beta.24-bm.2"
+git push origin bm-v0.1.0-beta.24-bm.2
 ```
 
-Core goes first, because react depends on the exact same version. The scope
-`@bm-ui-sdk` must exist on npm (a free organization) and your account must be able to publish to it;
-to publish under another scope, change `scope` in `bm-release.json`.
+The workflow checks the tag names bm-release.json's version, typechecks and
+tests core and react, packs (`node scripts/bm/pack.mjs`), runs
+`pnpm check:packages`, then publishes core and then react. A version with a
+`-`, like `-bm.2`, goes to npm's `beta` tag, one without to `latest`. A
+version already on npm is skipped, so a failed run can be re-run.
+
+`NPM_TOKEN` must be an npm automation (or granular) token that can publish to
+the `@bm-ui-sdk` scope, which must exist on npm (a free organization). To
+publish under another scope, change `scope` in `bm-release.json`. The repo is
+private, so the packages carry no npm provenance.
+
+To build and publish from your own machine instead, run the same steps with
+`scripts/bm/release.mjs`, after `npm login` (or with `NPM_TOKEN` set):
+
+```bash
+pnpm bm:release --dry-run   # everything but the upload
+pnpm bm:release             # checks, builds, packs, publishes core then react
+pnpm bm:release --tag       # and tags the commit bm-v<version> and pushes the tag
+```
+
+It refuses a working tree with changes and a version already on npm.
+`--skip-checks` skips typecheck, unit tests and check:packages. A tag pushed
+with `--tag` also starts the Publish workflow, which skips the versions
+already on npm.
 
 In bm-ui, point the imports at the fork without editing them:
 

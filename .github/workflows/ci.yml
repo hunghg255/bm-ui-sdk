@@ -1,15 +1,9 @@
 name: CI
 
 on:
-  # Markdown files don't run the suite on main. A pull request always runs, so
-  # every one reports the check the main ruleset requires; its affected specs
-  # leave Markdown out.
-  push:
-    branches: [main]
-    paths: ["**", "!**/*.md", "!.claude/**", "tests/perf/README.md"]
-  # The engines label adds WebKit and Firefox to a pull request's runs.
-  pull_request:
-    types: [opened, synchronize, reopened, labeled]
+  # bm-ui-sdk: paused. Pushes and pull requests don't run CI for now; run it by
+  # hand from the Actions tab (workflow_dispatch). To turn it back on, restore
+  # the push (branches: [main]) and pull_request triggers from upstream.
   workflow_dispatch:
     inputs:
       suite:

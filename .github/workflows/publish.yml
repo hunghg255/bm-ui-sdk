@@ -1,0 +1,79 @@
+name: Publish
+
+# Publishes the packages in bm-release.json to npm when a `bm-v<version>` tag
+# is pushed, like `bm-v0.1.0-beta.24-bm.1`. The tag must name the version in
+# bm-release.json. `sdk-v*` tags mark upstream bases and never publish.
+on:
+  push:
+    tags: ["bm-v*"]
+
+# One publish at a time, and never cancelled halfway between core and react.
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    name: Publish to npm
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+
+      - name: Check the tag names bm-release.json's version
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(node -p 'require("./bm-release.json").version')
+          if [ "$TAG" != "bm-v$version" ]; then
+            echo "::error::Tag $TAG doesn't match bm-release.json (bm-v$version). Bump the version there first."
+            exit 1
+          fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - name: Typecheck
+        run: pnpm --filter @ui-sdk/core --filter @ui-sdk/react typecheck
+
+      - name: Unit tests
+        run: pnpm --filter @ui-sdk/core --filter @ui-sdk/react test
+
+      # Builds, writes the package docs, renames @ui-sdk/* to the scope in
+      # bm-release.json and packs into .bm-publish/.
+      - name: Pack
+        run: node scripts/bm/pack.mjs
+
+      # The built packages installed in a scratch app, every entry typechecked
+      # and imported in Node.
+      - name: Packed packages
+        run: pnpm check:packages
+
+      # Core goes first: react depends on the same version of it. A version
+      # already on npm is skipped, so a failed run can be re-run.
+      - name: Publish
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::The NPM_TOKEN secret is missing."
+            exit 1
+          fi
+          echo "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}" > "$HOME/.npmrc"
+          scope=$(node -p 'require("./bm-release.json").scope')
+          # A prerelease, like 0.1.0-beta.24-bm.1, goes to `beta`; a release to `latest`.
+          case "$VERSION" in *-*) dist_tag=beta ;; *) dist_tag=latest ;; esac
+          for name in $(node -p 'require("./bm-release.json").packages.join(" ")'); do
+            package="$scope/$name"
+            tarball=".bm-publish/${scope#@}-$name-$VERSION.tgz"
+            if npm view "$package@$VERSION" version > /dev/null 2>&1; then
+              echo "$package@$VERSION is already on npm, skipping."
+              continue
+            fi
+            npm publish "$tarball" --access public --tag "$dist_tag"
+            echo "Published $package@$VERSION ($dist_tag)."
+          done

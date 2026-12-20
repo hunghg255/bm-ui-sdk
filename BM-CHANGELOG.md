@@ -45,4 +45,6 @@ Based on upstream `0.1.0-beta.24` (`8285d344`).
   Same files, same exports, same "use client" placement.
 - Tooling: Vite 8.4.4, Rolldown 1.5.1, TypeScript 7.1.2; oxlint replaces ESLint
   and oxfmt replaces Prettier.
+- CI is paused (run it by hand from the Actions tab). Pushing a `bm-v<version>`
+  tag publishes to npm (`.github/workflows/publish.yml`).
 - Removed the upstream-only workflows (release, nightly, weekly, scheduled issue) and Dependabot.
