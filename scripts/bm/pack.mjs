@@ -8,7 +8,6 @@
 // Steps per package: build, write its Markdown docs, `pnpm pack` (which applies
 // publishConfig and replaces workspace:/catalog: ranges), unpack, rename the
 // package and every `@ui-sdk/` specifier in it, then `npm pack` the result.
-import { execFileSync } from "node:child_process"
 import {
   copyFileSync,
   mkdirSync,
@@ -19,6 +18,7 @@ import {
   writeFileSync,
 } from "node:fs"
 import path from "node:path"
+import { execFileSync } from "./spawn.mjs"
 
 const root = path.resolve(import.meta.dirname, "../..")
 const release = JSON.parse(
@@ -66,7 +66,8 @@ for (const name of packages) {
     work,
     readdirSync(work).find((f) => f.endsWith(".tgz"))
   )
-  run("tar", ["-xzf", file, "-C", work], root)
+  // Relative, since GNU tar (Git for Windows') reads D:\... as a remote host.
+  run("tar", ["-xzf", path.basename(file)], work)
   rmSync(file)
   const dir = path.join(work, "package")
 
