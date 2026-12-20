@@ -285,6 +285,11 @@ function dialogApiBody(
     }
   )
   const { control } = popup.internal
+  // Unmounted while open, it never closes, so it leaves its parent's stack here.
+  context.onDestroy(() => {
+    parent?.remove(nesting)
+    parent = undefined
+  })
 
   // A Close part was pressed. Its action runs first, and a Promise keeps the dialog open until it settles.
   function closePress(key: string, props: CloseProps, event?: Event) {
