@@ -1,3 +1,9 @@
+> **bm-ui-sdk** is a fork of [UI SDK](https://github.com/vercel-labs/ui), published as
+> `@bm-ui-sdk/core` and `@bm-ui-sdk/react` for [bm-ui](https://github.com/BM-Hospital/bm-ui).
+> It is based on upstream `0.1.0-beta.24` (commit `8285d344`, tag `sdk-v0.1.0-beta.24`).
+> See [UPSTREAM.md](./UPSTREAM.md) for syncing and publishing, and
+> [BM-CHANGELOG.md](./BM-CHANGELOG.md) for what we changed. Not affiliated with Vercel.
+
 # UI SDK
 
 A library of behaviors for agents to build and drive the next generation of user interfaces.

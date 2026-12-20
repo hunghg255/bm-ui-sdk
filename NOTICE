@@ -1,0 +1,10 @@
+bm-ui-sdk
+Copyright 2026 hunghg255 and the BM-Hospital contributors.
+
+This product is a modified version of UI SDK (https://github.com/vercel-labs/ui),
+Copyright Vercel, Inc., licensed under the Apache License, Version 2.0 (see LICENSE).
+
+The fork starts from upstream commit 8285d3442736d1a6d26a31c2f34d5672a5e254be
+(@ui-sdk/* 0.1.0-beta.24). Files changed since then are listed in BM-CHANGELOG.md
+and by `git diff sdk-v0.1.0-beta.24 main` in the repository. bm-ui-sdk is not
+affiliated with or endorsed by Vercel; "UI SDK" and "Vercel" are their names.
