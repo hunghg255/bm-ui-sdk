@@ -53,10 +53,10 @@ test("type errors name what a slot leaves out or can't have", () => {
     {},
     { ...ts.sys, onUnRecoverableConfigFileDiagnostic() {} }
   )!
-  const fixture = path.join(
-    import.meta.dirname,
-    "slot-role-messages.fixture.ts"
-  )
+  // TypeScript names files with forward slashes, Windows included.
+  const fixture = path
+    .join(import.meta.dirname, "slot-role-messages.fixture.ts")
+    .replaceAll("\\", "/")
   const names = Object.keys(cases) as (keyof typeof cases)[]
   const source = [
     'import { definePrimitive } from "../src/index"',

@@ -201,7 +201,10 @@ describe.each(componentCases)("$name", (component) => {
 
 test("the secret check held a value in every component that takes text or a number", () => {
   expect(
-    [...canaries].filter(([, held]) => held > 0).map(([name]) => name)
+    [...canaries]
+      .filter(([, held]) => held > 0)
+      .map(([name]) => name)
+      .sort()
   ).toEqual([
     "autocomplete",
     "calendar",

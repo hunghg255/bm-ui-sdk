@@ -141,6 +141,8 @@ try {
       "--filter",
       "@ui-sdk/react",
       "test",
+      // A slower machine than CI's: vitest's 5s default times out on some.
+      "--testTimeout=30000",
     ])
   }
 
