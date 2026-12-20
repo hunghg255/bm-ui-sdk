@@ -21,7 +21,7 @@ const { values: flags } = parseArgs({
     tag: { type: "boolean", default: false },
   },
 })
-const { scope, version, packages } = JSON.parse(
+const { prefix, version, packages } = JSON.parse(
   readFileSync(path.join(root, "bm-release.json"), "utf8")
 )
 // A prerelease, like 0.1.0-beta.24-bm.1, goes to `beta`; a release to `latest`.
@@ -75,7 +75,7 @@ const onNpm = (name, env) => {
 }
 
 console.log(
-  `Releasing ${packages.map((name) => `${scope}/${name}`).join(", ")} ${version} (npm tag: ${distTag})${flags["dry-run"] ? ", dry run" : ""}`
+  `Releasing ${packages.map((name) => prefix + name).join(", ")} ${version} (npm tag: ${distTag})${flags["dry-run"] ? ", dry run" : ""}`
 )
 
 // A token in NPM_TOKEN goes in a throwaway npmrc, so your own ~/.npmrc is left alone.
@@ -106,7 +106,7 @@ try {
     }
     console.log(`npm user: ${user}`)
   }
-  const pending = packages.filter((name) => !onNpm(`${scope}/${name}`, env))
+  const pending = packages.filter((name) => !onNpm(prefix + name, env))
   if (pending.length === 0) {
     fail(
       `${version} is already on npm for every package. Bump "version" in bm-release.json.`
@@ -144,15 +144,12 @@ try {
 
   // Core goes first: react depends on the same version of it.
   for (const name of packages) {
-    const full = `${scope}/${name}`
+    const full = prefix + name
     if (!pending.includes(name)) {
       console.log(`\n${full}@${version} is already on npm, skipping.`)
       continue
     }
-    const tarball = path.join(
-      ".bm-publish",
-      `${scope.slice(1)}-${name}-${version}.tgz`
-    )
+    const tarball = path.join(".bm-publish", `${prefix}${name}-${version}.tgz`)
     if (!existsSync(path.join(root, tarball))) {
       fail(`${tarball} is missing. Did the pack step fail?`)
     }

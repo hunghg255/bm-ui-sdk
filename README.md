@@ -3,7 +3,7 @@
 A fork of [UI SDK](https://github.com/vercel-labs/ui) (Apache-2.0) for
 [bm-ui](https://github.com/BM-Hospital/bm-ui): keyboard navigation, focus,
 selection, dismissal, popups, drag and drop and the ARIA they need, in
-`@bm-ui-sdk/core`, with the React adapter `@bm-ui-sdk/react`.
+`bm-ui-sdk-core`, with the React adapter `bm-ui-sdk-react`.
 
 Not affiliated with Vercel. Upstream's docs are at [ui-sdk.dev](https://ui-sdk.dev/docs).
 
@@ -22,7 +22,7 @@ Not affiliated with Vercel. Upstream's docs are at [ui-sdk.dev](https://ui-sdk.d
 ## Install
 
 ```bash
-npm install @bm-ui-sdk/react @bm-ui-sdk/core
+npm install bm-ui-sdk-react bm-ui-sdk-core
 ```
 
 Code written for upstream keeps its `@ui-sdk/*` imports if you install the
@@ -31,8 +31,8 @@ fork under upstream's names, as bm-ui does:
 ```json
 {
   "dependencies": {
-    "@ui-sdk/core": "npm:@bm-ui-sdk/core@0.1.0-beta.24-bm.1",
-    "@ui-sdk/react": "npm:@bm-ui-sdk/react@0.1.0-beta.24-bm.1"
+    "@ui-sdk/core": "npm:bm-ui-sdk-core@0.1.0-beta.24-bm.1",
+    "@ui-sdk/react": "npm:bm-ui-sdk-react@0.1.0-beta.24-bm.1"
   }
 }
 ```
@@ -47,7 +47,7 @@ Every component in UI SDK is built from behaviors. You start by creating the pri
 Don't worry, you don't need to learn how to write this. Your agents will. And we made them really good at it.
 
 ```ts
-import { createFocusRecovery, definePrimitive } from "@bm-ui-sdk/core"
+import { createFocusRecovery, definePrimitive } from "bm-ui-sdk-core"
 
 const searchField = definePrimitive({
   name: "search-field",
@@ -79,7 +79,7 @@ export { searchField }
 Then render it in React with `createParts`:
 
 ```tsx
-import { createParts } from "@bm-ui-sdk/react/primitive"
+import { createParts } from "bm-ui-sdk-react/primitive"
 import { searchField } from "./search-field"
 
 const parts = createParts(searchField, { input: "input", clear: "button" })

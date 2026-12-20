@@ -1,8 +1,8 @@
 # Upstream
 
 bm-ui-sdk is a fork of [vercel-labs/ui](https://github.com/vercel-labs/ui)
-(the `@ui-sdk/*` packages), published as `@bm-ui-sdk/core` and
-`@bm-ui-sdk/react`.
+(the `@ui-sdk/*` packages), published as `bm-ui-sdk-core` and
+`bm-ui-sdk-react`.
 
 ## Current base
 
@@ -137,10 +137,10 @@ tests core and react, packs (`node scripts/bm/pack.mjs`), runs
 `-`, like `-bm.2`, goes to npm's `beta` tag, one without to `latest`. A
 version already on npm is skipped, so a failed run can be re-run.
 
-`NPM_TOKEN` must be an npm automation (or granular) token that can publish to
-the `@bm-ui-sdk` scope, which must exist on npm (a free organization). To
-publish under another scope, change `scope` in `bm-release.json`. The repo is
-private, so the packages carry no npm provenance.
+`NPM_TOKEN` must be an npm automation (or granular) token that can publish new
+packages. The names are unscoped, `prefix` in `bm-release.json` plus the
+package (`bm-ui-sdk-core`, `bm-ui-sdk-react`), so no npm organization is
+needed. The repo is private, so the packages carry no npm provenance.
 
 To build and publish from your own machine instead, run the same steps with
 `scripts/bm/release.mjs`, after `npm login` (or with `NPM_TOKEN` set):
@@ -159,10 +159,10 @@ already on npm.
 In bm-ui, point the imports at the fork without editing them:
 
 ```json
-"@ui-sdk/core": "npm:@bm-ui-sdk/core@0.1.0-beta.24-bm.1",
-"@ui-sdk/react": "npm:@bm-ui-sdk/react@0.1.0-beta.24-bm.1"
+"@ui-sdk/core": "npm:bm-ui-sdk-core@0.1.0-beta.24-bm.1",
+"@ui-sdk/react": "npm:bm-ui-sdk-react@0.1.0-beta.24-bm.1"
 ```
 
 pnpm 12 refuses packages published less than a day ago (`minimumReleaseAge`),
-so add `@bm-ui-sdk/*` to `minimumReleaseAgeExclude` in bm-ui's
+so add `bm-ui-sdk-*` to `minimumReleaseAgeExclude` in bm-ui's
 `pnpm-workspace.yaml`.

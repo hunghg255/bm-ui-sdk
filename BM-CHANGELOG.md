@@ -9,7 +9,7 @@ Based on upstream `0.1.0-beta.24` (`8285d344`).
 
 ### Performance
 
-- **Checkbox, Switch** (`@bm-ui-sdk/react`): the hidden native `<input>` renders
+- **Checkbox, Switch** (`bm-ui-sdk-react`): the hidden native `<input>` renders
   only when the control takes part in a form (in a checkbox group, or with `name`,
   `required`, `form`) or has a custom `render`. Mount of 300 default controls,
   Chromium: Checkbox 21.4 → 10.4 ms, Switch 19.8 → 11.7 ms.
@@ -37,7 +37,7 @@ Based on upstream `0.1.0-beta.24` (`8285d344`).
   same files, same exports, same docs apart from behaviors that only web
   components had.
 
-- Packed as `@bm-ui-sdk/core` and `@bm-ui-sdk/react` by `scripts/bm/pack.mjs`;
+- Packed as `bm-ui-sdk-core` and `bm-ui-sdk-react` by `scripts/bm/pack.mjs`;
   the sources still import `@ui-sdk/*`.
 - Build: tsdown 0.23 + Rolldown 1.5 for core, react, vue and web, with
   declarations from TypeScript 7.1.2 (was esbuild + tsc 5.9). Build time:

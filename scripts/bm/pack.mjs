@@ -1,5 +1,5 @@
-// Packs the bm-ui-sdk packages for npm, renamed from @ui-sdk/* to the scope
-// in bm-release.json, without touching the sources (so upstream merges stay
+// Packs the bm-ui-sdk packages for npm, renamed from @ui-sdk/<name> to
+// bm-release.json's prefix plus <name> (bm-ui-sdk-core), without touching the sources (so upstream merges stay
 // clean). Publishing is left to a person:
 //
 //   node scripts/bm/pack.mjs [--skip-build]
@@ -24,19 +24,19 @@ const root = path.resolve(import.meta.dirname, "../..")
 const release = JSON.parse(
   readFileSync(path.join(root, "bm-release.json"), "utf8")
 )
-const { scope, version, packages, repository } = release
+const { prefix, version, packages, repository } = release
 const skipBuild = process.argv.includes("--skip-build")
 const out = path.join(root, ".bm-publish")
 const FROM = "@ui-sdk/"
-const TO = `${scope}/`
+const TO = prefix
 
 const run = (cmd, args, cwd) =>
   execFileSync(cmd, args, { cwd, stdio: ["ignore", "pipe", "inherit"] })
     .toString()
     .trim()
 
-if (!/^@[a-z0-9-]+$/.test(scope)) {
-  throw new Error(`bm-release.json: bad scope ${scope}`)
+if (!/^[a-z0-9][a-z0-9-]*-$/.test(prefix)) {
+  throw new Error(`bm-release.json: bad prefix ${prefix}`)
 }
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out, { recursive: true })

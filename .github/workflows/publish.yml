@@ -43,8 +43,8 @@ jobs:
       - name: Unit tests
         run: pnpm --filter @ui-sdk/core --filter @ui-sdk/react test
 
-      # Builds, writes the package docs, renames @ui-sdk/* to the scope in
-      # bm-release.json and packs into .bm-publish/.
+      # Builds, writes the package docs, renames @ui-sdk/<name> to
+      # bm-release.json's prefix plus <name> and packs into .bm-publish/.
       - name: Pack
         run: node scripts/bm/pack.mjs
 
@@ -64,12 +64,12 @@ jobs:
             exit 1
           fi
           echo "//registry.npmjs.org/:_authToken=\${NODE_AUTH_TOKEN}" > "$HOME/.npmrc"
-          scope=$(node -p 'require("./bm-release.json").scope')
+          prefix=$(node -p 'require("./bm-release.json").prefix')
           # A prerelease, like 0.1.0-beta.24-bm.1, goes to `beta`; a release to `latest`.
           case "$VERSION" in *-*) dist_tag=beta ;; *) dist_tag=latest ;; esac
           for name in $(node -p 'require("./bm-release.json").packages.join(" ")'); do
-            package="$scope/$name"
-            tarball=".bm-publish/${scope#@}-$name-$VERSION.tgz"
+            package="$prefix$name"
+            tarball=".bm-publish/$package-$VERSION.tgz"
             if npm view "$package@$VERSION" version > /dev/null 2>&1; then
               echo "$package@$VERSION is already on npm, skipping."
               continue
