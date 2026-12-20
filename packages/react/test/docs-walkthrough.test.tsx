@@ -4,6 +4,7 @@
 // component is rendered.
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import path from "node:path"
+import { pathToFileURL } from "node:url"
 import * as React from "react"
 import { createRoot, type Root } from "react-dom/client"
 import { renderToString } from "react-dom/server"
@@ -16,6 +17,8 @@ const docs = path.resolve(
 const page = ["core/compose-behaviors.mdx", "react/rendering.mdx"]
   .map((file) => readFileSync(path.join(docs, file), "utf8"))
   .join("\n")
+  // Git for Windows checks files out with CRLF line endings.
+  .replaceAll("\r\n", "\n")
 const dir = path.join(import.meta.dirname, ".walkthrough")
 mkdirSync(dir, { recursive: true })
 
@@ -38,7 +41,9 @@ extract("rating-react.tsx")
 // Not named like a test, so only this file runs it.
 extract("rating.test.ts", "rating-test.ts")
 // Paths built at runtime, since the files exist only once extracted.
-const load = (file: string) => import(/* @vite-ignore */ path.join(dir, file))
+// A file URL, since import() can't take a Windows path like D:\...
+const load = (file: string) =>
+  import(/* @vite-ignore */ pathToFileURL(path.join(dir, file)).href)
 await load("rating-test.ts")
 const { Rating } = (await load("rating-react.tsx")) as {
   Rating: React.ComponentType<{
