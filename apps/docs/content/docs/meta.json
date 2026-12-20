@@ -1,0 +1,13 @@
+{
+  "pages": [
+    "core",
+    "agents",
+    "guides",
+    "react",
+    "vue",
+    "svelte",
+    "solid",
+    "web-components",
+    "angular"
+  ]
+}

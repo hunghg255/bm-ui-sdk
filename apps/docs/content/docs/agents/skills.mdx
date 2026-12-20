@@ -1,0 +1,34 @@
+---
+title: Skills
+description: Help your agent build custom components with @ui-sdk/core.
+---
+
+`ui-sdk` helps your agent build a component ui-sdk doesn't ship, such as a rating, a stepper, or an emoji picker.
+
+## Install the Skill
+
+If your agent supports skills, install it with:
+
+```bash
+npx skills@latest add vercel-labs/ui --skill ui-sdk
+```
+
+The skill also ships inside `@ui-sdk/core`, at `node_modules/@ui-sdk/core/skills/ui-sdk/SKILL.md`. That copy always matches the version you installed. If your agent doesn't support skills, point it there instead.
+
+## Use the Skill
+
+Mention the skill, your framework, and the interaction you want:
+
+```text
+Use ui-sdk to build a five-star rating in React.
+Arrow keys should move between stars and choose a rating.
+Use our existing styles and test the keyboard behavior.
+```
+
+The skill guides the agent through reading the installed docs, choosing behaviors, defining a primitive, rendering it in your framework, and testing the result. It supports React, Vue, Svelte, Solid, and Web Components.
+
+## Report a Bug
+
+When the agent finds what looks like a bug in ui-sdk, it works around it and offers to report it. If you say yes, it searches the existing issues, writes a small test that shows the bug, with none of your app's code, and shows you the issue before it opens it on [GitHub](https://github.com/vercel-labs/ui/issues).
+
+[Build with an Agent](./build-with-an-agent) shows how to give the agent context, refine the component, and check its work. The [Core guides](../core/build-a-component) explain the code it builds.

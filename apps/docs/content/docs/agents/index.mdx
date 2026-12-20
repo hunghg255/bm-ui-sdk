@@ -1,0 +1,139 @@
+---
+title: Built for Agents
+description: ui-sdk gives agents the building blocks to create components and the tools to use them.
+---
+
+## Agents Build Components
+
+You can ask an agent to build a component for your app, from a toggle button to an emoji picker or a kanban board.
+
+`@ui-sdk/core` gives it **behaviors**: tested building blocks for focus, keyboard navigation, selection, popups, drag and drop, and more. The agent combines them to handle the interactions your component needs.
+
+A **primitive** brings a component's state, actions and parts together. Here's a small one: a mute button.
+
+```ts
+import { definePrimitive } from "@ui-sdk/core"
+
+const muteButton = definePrimitive({
+  name: "mute-button",
+  state: () => ({ muted: false }),
+  api: (context) => ({
+    toggle: () => context.store.set({ muted: !context.store.get().muted }),
+  }),
+  slots: (slot) => ({
+    root: slot({
+      attrs: (state) => ({
+        type: "button",
+        "aria-pressed": String(state.muted),
+      }),
+      press: ({ api }) => api.toggle(),
+    }),
+  }),
+})
+
+export { muteButton }
+```
+
+Pressing the button changes `muted`, and `aria-pressed` follows it. The same primitive can render in React, Vue, Svelte, Solid, Web Components and Angular. [Build a Component](../core/build-a-component) walks through connecting it to your framework and adding styles.
+
+The [component skill](./skills) gives the agent a workflow to follow. Each package includes Markdown docs for the installed version, and the [testing kit](../core/testing) helps it check keyboard behavior, focus and ARIA in the finished component.
+
+## Agents Use Your Components
+
+Connect an agent to a UI built with ui-sdk and it can read component state and call component actions directly. For example, it can rename a project by calling the input's `setValue` action.
+
+Create the bridge before the page renders. Import it from the same package as your components; this example uses React:
+
+```ts
+import { createAgent } from "@ui-sdk/react/agent"
+
+const agent = createAgent()
+```
+
+Once the page has rendered, `agent.snapshot()` lists its components, their state and their available actions. For a project-name input, it includes:
+
+```json
+{
+  "ref": "c1",
+  "component": "input",
+  "label": "Project name",
+  "value": "Apollo",
+  "actions": ["setValue", "clear"]
+}
+```
+
+The agent can use that label to change the value:
+
+```ts
+await agent.act({
+  steps: [{ ref: "Project name", action: "setValue", args: ["Atlas"] }],
+})
+```
+
+The change goes through the input's API and change callback. Your app can provide an `allow` callback to approve or refuse requested actions. Change callbacks receive `source: "agent"` and can cancel a change too.
+
+You can give these tools to your own agent, or register them with a supported browser through [WebMCP](./connect-an-agent/webmcp).
+
+## Benchmark
+
+We gave an agent one task on a project settings screen: rename the project, change its visibility, update two members and the notification settings, then save. We built the same screen with ui-sdk and with other component libraries, in React, Vue and Svelte.
+
+On the other libraries, the agent used browser tools: it reads the page's accessibility tree, then clicks and types. On ui-sdk, it used the agent bridge.
+
+### React
+
+|            | Base UI + browser tools | Ark UI + browser tools | ui-sdk + agent bridge | Delta       |
+| ---------- | ----------------------- | ---------------------- | --------------------- | ----------- |
+| Tool calls | 17                      | 19                     | <Won>2</Won>          | 88% fewer   |
+| Tokens     | 291.1k                  | 330.3k                 | <Won>21.8k</Won>      | 92% fewer   |
+| Time       | 56 s                    | 58 s                   | <Won>13 s</Won>       | 77% faster  |
+| Cost       | $0.138                  | $0.143                 | <Won>$0.021</Won>     | 85% cheaper |
+
+### Vue
+
+|            | Reka UI + browser tools | ui-sdk + agent bridge | Delta       |
+| ---------- | ----------------------- | --------------------- | ----------- |
+| Tool calls | 17                      | <Won>2</Won>          | 88% fewer   |
+| Tokens     | 247.7k                  | <Won>21.8k</Won>      | 91% fewer   |
+| Time       | 54 s                    | <Won>13 s</Won>       | 76% faster  |
+| Cost       | $0.117                  | <Won>$0.021</Won>     | 82% cheaper |
+
+### Svelte
+
+|            | Bits UI + browser tools | ui-sdk + agent bridge | Delta       |
+| ---------- | ----------------------- | --------------------- | ----------- |
+| Tool calls | 17                      | <Won>2</Won>          | 88% fewer   |
+| Tokens     | 258.5k                  | <Won>22.0k</Won>      | 91% fewer   |
+| Time       | 53 s                    | <Won>13 s</Won>       | 75% faster  |
+| Cost       | $0.122                  | <Won>$0.022</Won>     | 82% cheaper |
+
+These are medians from three runs per column. Every agent used Sonnet through Claude Code with the same task and system prompt, plus instructions for its tools. Every run completed the task. Time runs from the agent's start to its last message. Tokens and cost are what Claude Code reported for the run. Delta compares ui-sdk with the best other result in the row.
+
+We also ran the ui-sdk screen with browser tools. It took about as much as the other libraries, so the difference comes from the tools.
+
+### Run It Yourself
+
+The benchmark is in the repo, in [`benchmarks/agent`](https://github.com/vercel-labs/ui/tree/main/benchmarks/agent). It runs its agents with [Claude Code](https://claude.com/claude-code), so install it and sign in first.
+
+```sh
+git clone https://github.com/vercel-labs/ui
+cd ui
+pnpm install
+pnpm exec playwright install chromium
+pnpm --filter agent-benchmark bench
+```
+
+This opens every version of the React screen in its own browser window and starts one agent in each. When they finish, it prints a table with each run's tool calls, text read, time, tokens and cost, and whether the agent saved the right settings.
+
+Pass `--framework vue` or `--framework svelte` for the other frameworks, and `--runs 3` for medians:
+
+```sh
+pnpm --filter agent-benchmark bench --framework vue --runs 3
+```
+
+The [README](https://github.com/vercel-labs/ui/tree/main/benchmarks/agent#readme) explains the task, what's measured, and how to add another library.
+
+## Where to Start
+
+- **[Build with an Agent](./build-with-an-agent):** give it the docs, describe the component, and check its work.
+- **[Connect an Agent](./connect-an-agent):** set up the bridge, read your components, and call their actions.

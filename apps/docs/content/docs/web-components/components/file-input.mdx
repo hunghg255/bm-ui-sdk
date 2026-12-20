@@ -1,0 +1,472 @@
+---
+title: File Input
+description: Choose, drop, or paste files, validate them, and submit them with a form.
+---
+
+A file input holds the files someone chooses, drops, or pastes, checks them against your rules, and submits them with a form. Uploading them to a server is up to your app.
+
+<ComponentExample
+  name="file-input/basic"
+  caption="Browse Files or drop a few files on the zone, then remove one. Tab to the list to move between files with the arrow keys, and press Delete to remove the focused one."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/web @ui-sdk/core
+```
+
+Import the component to register its elements. The import is safe on the server.
+
+```ts
+import "@ui-sdk/web/file-input"
+```
+
+## Composition
+
+Use the following composition to build a `ui-file-input`:
+
+```text
+ui-file-input
+├── ui-file-input-trigger
+│   └── button
+├── ui-file-input-dropzone
+└── ui-file-input-list
+    └── template
+        └── ui-file-input-item
+            └── ui-file-input-item-remove
+                └── button
+```
+
+The trigger wraps a native button that opens the system file picker. The drop zone takes files that are dropped on it or pasted while focus is inside it; keep a trigger beside it for people using a keyboard. The list copies the item in its `<template>` once for each file, and an item's `file` property holds its file; elements in the item with `data-file="name"`, `"size"`, `"type"` or `"path"` show that about the file. A remove button wraps a native button that removes its item's file.
+
+## Usage
+
+Import the parts and put them together:
+
+```html
+<script type="module">
+  import "@ui-sdk/web/file-input"
+</script>
+
+<ui-file-input name="attachments" multiple>
+  <ui-file-input-dropzone>
+    <p>Drag and drop files here</p>
+    <ui-file-input-trigger><button>Browse Files</button></ui-file-input-trigger>
+  </ui-file-input-dropzone>
+  <ui-file-input-list aria-label="Files">
+    <template>
+      <ui-file-input-item>
+        <span data-file="name"></span>
+        <span data-file="size"></span>
+        <ui-file-input-item-remove>
+          <button type="button"><svg aria-hidden="true">…</svg></button>
+        </ui-file-input-item-remove>
+      </ui-file-input-item>
+    </template>
+  </ui-file-input-list>
+</ui-file-input>
+```
+
+## Upload Button
+
+A trigger is enough when you only need the system file picker. Read the chosen file from the `valuechange` event to show its name beside the button.
+
+```html
+<ui-file-input name="resume">
+  <ui-file-input-trigger><button>Upload Resume</button></ui-file-input-trigger>
+  <span>No file chosen</span>
+</ui-file-input>
+```
+
+```ts
+const input = document.querySelector("ui-file-input")!
+input.addEventListener("valuechange", (event) => {
+  input.querySelector("span")!.textContent =
+    event.detail.value[0]?.name ?? "No file chosen"
+})
+```
+
+## Accepted Types
+
+`accept` takes MIME types, wildcards, and extensions, separated by commas, such as `image/*,.pdf`. It checks files from the picker, drops, and pastes. An extension matches the filename, even when the operating system reports an unexpected MIME type.
+
+A rejected file never joins the value. The `reject` event's `detail.value` has each one with its `reasons`, such as `file-type`, so you can say why it was left out. While files are dragged over a drop zone, `data-drag-reject` shows when their types won't be accepted.
+
+```html
+<ui-file-input multiple accept="image/*,.pdf"></ui-file-input>
+```
+
+```ts
+input.addEventListener("reject", (event) => setRejected(event.detail.value))
+```
+
+## Limits
+
+Use `max-files` to limit the total count, and `min-size` or `max-size` for bytes per file. When too many files arrive, the component accepts the first ones that pass the other checks until the list is full, and rejects the rest with `too-many-files`.
+
+```html
+<ui-file-input
+  multiple
+  max-files="3"
+  min-size="1"
+  max-size="5000000"
+></ui-file-input>
+```
+
+## One File
+
+Without `multiple`, a new file replaces the current one. A rejected file leaves the current value unchanged. With `multiple`, accepted files join the list.
+
+```html
+<ui-file-input accept=".pdf">
+  <ui-file-input-trigger><button>Choose a PDF</button></ui-file-input-trigger>
+</ui-file-input>
+```
+
+```ts
+input.addEventListener("valuechange", (event) => {
+  input.querySelector("button")!.textContent = event.detail.value[0]
+    ? "Replace PDF"
+    : "Choose a PDF"
+})
+```
+
+## Validation
+
+Set the `validate` property for checks of your own. Return a reason string to reject a file, or `null` to accept it. Its second argument's `accepted` holds the files of the same drop accepted before this one, so a duplicate check catches two files with one name in a single drop. It runs after the built-in type and size checks, and its reason reaches the `reject` event like theirs. Validate uploads on your server too.
+
+```ts
+const input = document.querySelector("ui-file-input")!
+input.validate = (file, { accepted }) =>
+  [...input.value, ...accepted].some((other) => other.name === file.name)
+    ? "duplicate"
+    : null
+input.addEventListener("reject", (event) => setRejected(event.detail.value))
+```
+
+## File List
+
+The list has one Tab stop. Arrow keys, Home, and End move between files; Delete or Backspace removes the focused file. Remove buttons are named for their file and stay outside the Tab order.
+
+For an image preview, put an `<img>` in the template, create an object URL from the item's `file` when the item is added, and revoke it when the item goes away:
+
+```html
+<ui-file-input-list aria-label="Images">
+  <template>
+    <ui-file-input-item>
+      <img alt="" />
+      <span data-file="name"></span>
+      <ui-file-input-item-remove>
+        <button type="button"><svg aria-hidden="true">…</svg></button>
+      </ui-file-input-item-remove>
+    </ui-file-input-item>
+  </template>
+</ui-file-input-list>
+```
+
+```ts
+const list = document.querySelector("ui-file-input-list")!
+new MutationObserver((records) => {
+  for (const { addedNodes, removedNodes } of records) {
+    for (const node of addedNodes) {
+      const image = (node as Element).querySelector?.("img")
+      const file = (node as HTMLElement & { file?: File }).file
+      if (image && file && !image.src) image.src = URL.createObjectURL(file)
+    }
+    for (const node of removedNodes) {
+      const image = (node as Element).querySelector?.("img")
+      if (image && !node.isConnected) URL.revokeObjectURL(image.src)
+    }
+  }
+}).observe(list, { childList: true })
+```
+
+## Attachments
+
+Put a textarea inside a drop zone to attach files to a message. `paste-target` takes file pastes from the textarea too, through a CSS selector; text pastes keep their normal behavior. It can also be `"document"`. From a script, set the `pasteTarget` property to the element itself, or to a function that returns it.
+
+```html
+<ui-file-input multiple>
+  <ui-file-input-dropzone paste-target="#message">
+    <ui-file-input-list aria-label="Attachments">
+      <template>
+        <ui-file-input-item><span data-file="name"></span></ui-file-input-item>
+      </template>
+    </ui-file-input-list>
+    <textarea id="message" aria-label="Message"></textarea>
+    <ui-file-input-trigger>
+      <button aria-label="Attach Files"><svg aria-hidden="true">…</svg></button>
+    </ui-file-input-trigger>
+  </ui-file-input-dropzone>
+</ui-file-input>
+```
+
+## Page-Wide Drop
+
+Set `target="document"` to take files dropped anywhere on the page. The zone shows `data-dragging` while a file is over the window, so it can be a full-page overlay. A drop on another zone stays with that zone.
+
+<ComponentExample
+  name="file-input/page"
+  caption="Drag a file over this page to see the overlay, then drop it. The file joins the Attachments list; a drop on the first example's zone stays there."
+/>
+
+While a drop zone is connected, dropping a file outside every zone doesn't navigate away from the page. Drops onto native file inputs and ordinary text drops keep their behavior.
+
+## Folders
+
+`directory` picks a whole folder and turns on `multiple`. Dropped folders are read recursively, up to 1,000 files, skipping system files such as `.DS_Store`. `data-file="path"` shows the path inside the folder, the same as `relativePath(file)` from `@ui-sdk/web/file-input`.
+
+```html
+<ui-file-input directory>
+  <ui-file-input-trigger
+    ><button>Choose a Folder</button></ui-file-input-trigger
+  >
+  <ui-file-input-list aria-label="Files">
+    <template>
+      <ui-file-input-item><span data-file="path"></span></ui-file-input-item>
+    </template>
+  </ui-file-input-list>
+</ui-file-input>
+```
+
+## Camera
+
+Use `capture="environment"` to request the rear camera, or `"user"` for the front camera. The picker offered depends on the device and browser; a desktop browser opens a file picker.
+
+```html
+<ui-file-input accept="image/*" capture="environment">
+  <ui-file-input-trigger><button>Take a Photo</button></ui-file-input-trigger>
+</ui-file-input>
+```
+
+## Controlled
+
+Set the element's `value` property and listen for `valuechange`. `event.detail` has the files as `value`, the `reason`, and the `added`, `removed`, and `rejected` files. Call `event.preventDefault()` to keep the current value. The `reject` event reports rejected files even when none were accepted.
+
+```ts
+const input = document.querySelector("ui-file-input")!
+input.value = files
+input.addEventListener("valuechange", (event) => setFiles(event.detail.value))
+```
+
+## Opening from Anywhere
+
+Create a controller with `createFileInputController()` and set it as the element's `controller` property. Use it to open the picker, add or remove files, clear the value, or read the files. Open the picker from a user action, such as a button press, so the browser allows it. The element's `api` property has the same methods. A `ui-file-input-trigger` outside the file input connects with `for` set to the file input's `id`.
+
+```html
+<button type="button" data-action="open">Choose Files</button>
+<button type="button" data-action="clear">Clear</button>
+<ui-file-input multiple></ui-file-input>
+```
+
+```ts
+import { createFileInputController } from "@ui-sdk/web/file-input"
+
+const attachments = createFileInputController()
+document.querySelector("ui-file-input")!.controller = attachments
+document
+  .querySelector('[data-action="open"]')!
+  .addEventListener("click", () => attachments.open())
+document
+  .querySelector('[data-action="clear"]')!
+  .addEventListener("click", () => attachments.clear())
+```
+
+## Announcements
+
+The component announces accepted, removed, and rejected files through a polite live region. Set the `announcement` property to change the message, or return `null` to skip it.
+
+```ts
+input.announcement = ({ added, removed }) =>
+  added.length
+    ? `Added ${added.map((file) => file.name).join(", ")}.`
+    : removed.length
+      ? `Removed ${removed.map((file) => file.name).join(", ")}.`
+      : null
+```
+
+## Forms
+
+With `name`, the element submits its files through `ElementInternals` once it upgrades. A form reset returns to `defaultValue`, a property you set from script before connecting the element. `form` connects the file input to a form elsewhere on the page. Rejected files never submit, and `disabled` leaves the value out of the submission as well as stopping picks, drops, and pastes.
+
+```html
+<form method="post" enctype="multipart/form-data">
+  <ui-file-input name="attachments" multiple>
+    <ui-file-input-trigger><button>Attach Files</button></ui-file-input-trigger>
+  </ui-file-input>
+  <button type="submit">Send</button>
+  <button type="reset">Reset</button>
+</form>
+```
+
+```ts
+input.defaultValue = [coverLetter]
+```
+
+## Fields
+
+Wrap the file input in a [Field](./field) to connect its label, description, and validation message. The trigger becomes the field's control, and pressing the label opens the picker. `required` stops the form from submitting with no file.
+
+```html
+<ui-field>
+  <ui-field-label>Proof of address</ui-field-label>
+  <ui-file-input name="proof" required accept="image/*,.pdf">
+    <ui-file-input-trigger
+      ><button>Choose a File</button></ui-file-input-trigger
+    >
+  </ui-file-input>
+  <ui-field-description
+    >A utility bill or bank statement from the last 3
+    months.</ui-field-description
+  >
+  <ui-field-error match="valueMissing">Add a scan to continue.</ui-field-error>
+</ui-field>
+```
+
+## Custom Rendering
+
+Parts have no render functions: each element is the part, and the trigger and remove parts wrap your own buttons. Give a part attributes of its own, like `role` and `aria-label` in place of a `<section>`, and show content from its data attributes, like `in-data-drag-reject:inline` in Tailwind. The list's `<template>` is the markup for each file:
+
+```html
+<ui-file-input-dropzone role="region" aria-label="Gallery upload">
+  <span class="hidden in-data-drag-reject:inline">Images only</span>
+  <span class="hidden in-data-drag-accept:inline">Release to add</span>
+  <span class="in-data-dragging:hidden">Drag images here</span>
+</ui-file-input-dropzone>
+<ui-file-input-list aria-label="Images">
+  <template>
+    <ui-file-input-item><span data-file="name"></span></ui-file-input-item>
+  </template>
+</ui-file-input-list>
+```
+
+## Styling
+
+Use `data-dragging`, `data-drag-accept`, and `data-drag-reject` on the drop zone to show what a drop would do. Drag acceptance reflects the file information the browser exposes before a drop. Inside a Field, the trigger also gets the field's attributes, such as `data-invalid`.
+
+Each element has a `data-slot`, such as `file-input-dropzone`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### `<ui-file-input>` [#data-attributes-fileinput]
+
+<DataAttributes component="file-input" part="root" />
+
+### `<ui-file-input-trigger>` [#data-attributes-fileinputtrigger]
+
+<DataAttributes component="file-input" part="trigger" />
+
+### `<ui-file-input-dropzone>` [#data-attributes-fileinputdropzone]
+
+<DataAttributes component="file-input" part="dropzone" />
+
+### `<ui-file-input-list>` [#data-attributes-fileinputlist]
+
+<DataAttributes component="file-input" part="list" />
+
+### `<ui-file-input-item>` [#data-attributes-fileinputitem]
+
+<DataAttributes component="file-input" part="item" />
+
+### `<ui-file-input-item-remove>` [#data-attributes-fileinputitemremove]
+
+<DataAttributes component="file-input" part="item-remove" />
+
+## API Reference
+
+Props are attributes in kebab case, like `max-size`. `accept` is comma-separated, and `paste-target` is `"document"` or a CSS selector. `validate`, `announcement`, `controller` and `defaultValue` are properties, set from script, and `value` is the files. `onValueChange` is the `valuechange` event: `detail.value` holds the files, beside `reason`, `added`, `removed` and `rejected`. Call `preventDefault()` to cancel. `onReject` is the `reject` event.
+
+### FileInput
+
+<TypeTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputOptions"
+/>
+
+### FileInputTrigger
+
+<TypeTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputTriggerProps"
+/>
+
+### FileInputDropzone
+
+<TypeTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputDropzoneProps"
+/>
+
+### FileInputList
+
+Copies the item in its `<template>` once for each file. Without a template, each item shows the file's name and a remove button.
+
+### FileInputItem
+
+<TypeTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputItemProps"
+/>
+
+### FileInputItemRemove
+
+Wraps a button that removes its item's file. It's named for the file and stays out of the Tab order.
+
+### State
+
+The root's, the trigger's and the list's state:
+
+<StateTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputState"
+/>
+
+A drop zone's:
+
+<StateTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputDropzoneState"
+/>
+
+An item's:
+
+<StateTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputItemState"
+/>
+
+A remove button's:
+
+<StateTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputItemRemoveState"
+/>
+
+### Reasons
+
+<ReasonTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputValueChangeReason"
+/>
+
+Rejected files carry one or more of these reasons, or a reason from your `validate`: `file-type`, `file-too-large`, `file-too-small` and `too-many-files`.
+
+### Controller
+
+Create one with `createFileInputController()` and set it as the `controller` property. The element's `api` property has the same methods.
+
+<ControllerTable
+  path="../../packages/core/src/components/file-input/file-input.ts"
+  name="FileInputController"
+/>
+
+## Accessibility
+
+Keep a trigger available alongside a drop zone for people using a keyboard or screen reader. Changes are announced through a polite live region, and the file list supports keyboard navigation and removal.
+
+<SpecList spec="file-input" />
+
+<SpecList spec="file-input.list" />
+
+<SpecList spec="file-input.a11y" />

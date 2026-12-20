@@ -1,0 +1,499 @@
+---
+title: Command
+description: Search commands, run actions, and open pages of more choices.
+---
+
+Command puts a search field over a list of actions. The list stays open while someone searches. You can use it on its own, or put it in a dialog to build a command palette.
+
+<ComponentExample
+  name="command/demo"
+  caption="Type “bil” to find Billing. Arrow keys move the highlight; Escape clears the search."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/web @ui-sdk/core
+```
+
+Import the element definitions once in your application:
+
+```ts
+import "@ui-sdk/web/command"
+```
+
+## Composition
+
+Use the following composition to build a `ui-command`:
+
+```text
+ui-command
+├── ui-command-input
+│   └── input
+├── ui-command-empty
+└── ui-command-list
+    ├── ui-command-item
+    └── ui-command-item
+```
+
+Give the input an accessible name and each command a unique value. `ui-command-input` wraps a native input. Keep empty and status messages outside the list, which holds commands and groups. The `action` event reports the value of the command that ran in `event.detail.value`; use it to perform the action.
+
+Use `ui-command-group` and `ui-command-group-label` to name related commands, with a `ui-command-separator` between groups. Groups and separators disappear when filtering leaves them empty.
+
+## Usage
+
+Import the parts and put them together:
+
+```html
+<script type="module">
+  import "@ui-sdk/web/command"
+</script>
+
+<ui-command>
+  <ui-command-input><input aria-label="Search commands" /></ui-command-input>
+  <ui-command-empty>No commands found.</ui-command-empty>
+  <ui-command-list>
+    <ui-command-item value="new-file">New file</ui-command-item>
+    <ui-command-item value="new-folder">New folder</ui-command-item>
+  </ui-command-list>
+</ui-command>
+```
+
+## Build Your Own
+
+`@ui-sdk/web/command` comes with ready-made `ui-command` elements. If you'd like to build your own, with your own element names, start from the `command` primitive in `@ui-sdk/core`:
+
+```ts title="palette-elements.ts"
+import { command } from "@ui-sdk/core/command"
+import { createParts, wrappedChild } from "@ui-sdk/web"
+
+createParts(command, {
+  root: "command-palette",
+  input: {
+    tag: "palette-search",
+    target: wrappedChild("input"),
+    display: "contents",
+  },
+  empty: "palette-empty",
+  list: "palette-list",
+  item: "palette-action",
+})
+```
+
+```html
+<command-palette>
+  <palette-search><input aria-label="Search actions" /></palette-search>
+  <palette-empty>No actions found.</palette-empty>
+  <palette-list>
+    <palette-action value="new-file">New file</palette-action>
+    <palette-action value="new-folder">New folder</palette-action>
+  </palette-list>
+</command-palette>
+```
+
+Each element keeps the behavior, state and data attributes of its ready-made counterpart: typing filters the commands, arrow keys move the highlight and Enter runs it. See [Rendering](../rendering) and [Custom Parts](../custom-parts) for more.
+
+## Dialog
+
+Put Command inside a [Dialog](./dialog) for a command palette. Give the dialog a title, put `shortcut="mod+k"` on its trigger, and close it when a command runs. The dialog handles dismissal and returns focus to the trigger.
+
+<ComponentExample
+  name="command/dialog"
+  caption="Press Search or use Cmd+K / Ctrl+K. Choose a command to run it and close the palette; the console logs what ran."
+/>
+
+## Shortcuts
+
+An item’s `shortcut` can run it while the command list is mounted, even when the search or current page hides it. `ui-command-shortcut` displays the keys for the current platform, and the item gets `aria-keyshortcuts`. Shortcuts inside a dialog run while it is open.
+
+<ComponentExample
+  name="command/shortcuts"
+  caption="Press Cmd+P / Ctrl+P to run Profile, even when the search hides it. The console logs each command that runs."
+/>
+
+## Highlight Matches
+
+`ui-command-item-text` marks the matched text. The default fuzzy filter can match letters that are apart, so one command may have several marked segments.
+
+<ComponentExample
+  name="command/highlight"
+  caption="Type “prf” to find Profile. Matching letters are marked even when they are not next to each other."
+/>
+
+## Filter and Keywords
+
+`"fuzzy"` is the default: `nf` matches New file. `"contains"` and `"startsWith"` match the text itself. A custom function returns a boolean or a score; zero hides a command and higher scores rank first. Assign a function to the `filter` property.
+
+Data commands are sorted by score. Commands written directly in markup keep their order, even though the best match can be highlighted.
+
+`keywords` adds search terms without changing the command's label. Use it for synonyms or names someone might type instead.
+
+<ComponentExample
+  name="command/filter"
+  caption="Type “nf” with Fuzzy to find New file. Choose Words and type “zo in” for Zoom in, or type “smiley” to find Search emoji through a keyword."
+/>
+
+## Pages
+
+Set an item’s `page` to the value of a `ui-command-page` to open it. An unnamed page holds the first set of commands. The `pages` property records the stack of pages that have been opened.
+
+Backspace in an empty search goes back and restores the previous page’s query. Escape clears the query first, then goes back. A Go back command can call `pop()` on the element’s `api`.
+
+<ComponentExample
+  name="command/pages"
+  caption="Choose Change theme or Switch team. Use Go back, or press Backspace in an empty search field, to return."
+/>
+
+## Items as Data
+
+Assign `items` as a property to provide commands, groups, separators, and pages as `CommandData`. A data command with its own `items` opens a page. Its shortcut still works when another page or filter hides it.
+
+The element renders bare parts for you, following the current page and ranked results. For styled commands, a `<template>` inside it supplies the markup for the generated parts. The example handles groups and separators as well as commands. [Lists and Menus](../lists-and-menus) covers the shared data format.
+
+Assign `emptyItems` alongside `items` to show suggested or recent commands while the first page's search is empty. Once someone types, the full collection is searched.
+
+```ts
+const command = document.querySelector("ui-command")!
+command.items = commands
+command.emptyItems = [{ type: "group", label: "Suggested", items: recent }]
+```
+
+<ComponentExample
+  name="command/data"
+  caption="Choose Change theme to open its commands. Press Cmd+I / Ctrl+I to run Open inbox from any page; the console logs what ran."
+/>
+
+## Async Results
+
+Use [async options](../utilities/async-options) to wait for typing to pause and discard stale results. Send query changes to `setQuery()`, assign the returned items to `items`, and set the `status` attribute. Set `filter="false"` to keep the server’s order.
+
+`ui-command-status` describes loading and failures, and the list gets `aria-busy` while loading. The `loadmore` event can request another page when scrolling or highlighting reaches the last command. Without a status part, `announcement` controls the result-count message after typing pauses.
+
+<ComponentExample
+  name="command/async"
+  caption="Type “login” and wait for matching issues. Replace the text to start a new search; only the latest results appear."
+/>
+
+## Pending Actions
+
+Pass a promise to `event.detail.waitUntil()` in an `action` listener. The command gets `data-pending`, `aria-busy` and `aria-disabled` until it settles; further presses do not start another run. A rejection becomes the command’s `error` state, which clears when it runs again.
+
+An item’s `select` event fires before `action`. Call `preventDefault()` on it to stop the action.
+
+<ComponentExample
+  name="command/pending"
+  caption="Run Deploy to production and try it again while it's pending. Sync with server fails and can be retried; the console logs each outcome."
+/>
+
+## Virtualized
+
+Assign the full `items` collection so filtering and keyboard navigation include commands that are not mounted. Render only visible rows, giving each its `index` in the current results. The `valuechange` event includes that index so you can scroll a newly highlighted row into view.
+
+<ComponentExample
+  name="command/virtualized"
+  caption="Search 10,000 commands or move through them with the arrow keys. Only the rows near the viewport render."
+/>
+
+## Controlled
+
+The highlighted command, search text, and page stack are separate:
+
+| Value   | Shape                               | Change Notification |
+| ------- | ----------------------------------- | ------------------- |
+| `value` | A command’s string value or `null`. | `valuechange`       |
+| `query` | The search text.                    | `querychange`       |
+| `pages` | An array of page values.            | `pageschange`       |
+
+Read or write these properties on the element, and use `default-value`, `default-query`, and `default-pages` for starting state. Change events carry the new value in `event.detail.value` and the reason beside it; call `event.preventDefault()` to reject a change. `value` is the highlighted command, not a chosen one, and it changes as the highlight moves. `action` reports activation, so moving the highlight alone does not run a command. [State and Events](../state-and-events) covers the shared binding pattern.
+
+<ComponentExample
+  name="command/controlled"
+  caption="Open Change theme, search and move the highlight. The console logs each highlight, query and page change with its reason."
+/>
+
+## Controller
+
+Use the element’s `api` property. It can read and set the highlight, query, and page stack. Use `push()` and `pop()` to navigate pages, `run()` to run the highlighted command or a named one, and `focus()` to focus the search. See [Controllers](../controllers) for setup and lifecycle.
+
+<ComponentExample
+  name="command/controller"
+  caption="Use the buttons to open pages, search, move the highlight and run it from outside. The console logs each command that runs."
+/>
+
+## Custom Rendering
+
+Put an anchor inside a command and add `as-child` when it should navigate: the command binds the anchor. Enter follows the highlighted link; modified clicks keep their usual browser behavior.
+
+<ComponentExample
+  name="command/custom-rendering"
+  caption="Search for Installation and press Enter. The command follows the link to that section on this page."
+/>
+
+## Styling
+
+Each element has a `data-slot`, such as `command-item`, and shows its state through the attributes listed under [Data Attributes](#data-attributes).
+
+Use `data-highlighted` for the active command and `data-pending` for an action in progress. Give the list a height limit and `overflow-y: auto` for long lists; keyboard navigation scrolls the highlighted command into view. When mixing commands with and without icons, `data-has-icons` on the list and `data-has-icon` on each item let you reserve matching space with logical padding.
+
+## Data Attributes
+
+### `<ui-command>` [#data-attributes-command]
+
+<DataAttributes component="command" part="root" />
+
+### `<ui-command-input>` [#data-attributes-commandinput]
+
+<DataAttributes component="command" part="input" />
+
+### `<ui-command-list>` [#data-attributes-commandlist]
+
+<DataAttributes component="command" part="list" />
+
+### `<ui-command-item>` [#data-attributes-commanditem]
+
+<DataAttributes component="command" part="item" />
+
+### `<ui-command-item-text>` [#data-attributes-commanditemtext]
+
+<DataAttributes component="command" part="item-text" />
+
+### `<ui-command-item-icon>` [#data-attributes-commanditemicon]
+
+<DataAttributes component="command" part="item-icon" />
+
+### `<ui-command-empty>` [#data-attributes-commandempty]
+
+<DataAttributes component="command" part="empty" />
+
+### `<ui-command-status>` [#data-attributes-commandstatus]
+
+<DataAttributes component="command" part="status" />
+
+## API Reference
+
+Props are attributes in kebab case, like `default-pages` and `auto-highlight`: `"false"` is false. `filter` takes `fuzzy`, `contains`, `startsWith` or `false`. `items`, `emptyItems`, `announcement` and a `filter` function are properties. Callbacks are DOM events.
+
+### Command
+
+<TypeTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandOptions"
+/>
+
+### CommandInput
+
+The search field. `<ui-command-input>` wraps a native `input`, which gets the combobox role.
+
+### CommandStatus
+
+Describes loading and failures. `<ui-command-status>` has the status role.
+
+### CommandEmpty
+
+Shows while no command matches, and screen readers read it when it appears. `<ui-command-empty>` stays hidden while there are matches.
+
+### CommandList
+
+Holds the commands. `<ui-command-list>` has the listbox role and is always shown.
+
+### CommandPage
+
+<TypeTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandPageProps"
+/>
+
+### CommandGroup
+
+Groups commands under a label. `<ui-command-group>` has the group role.
+
+### CommandGroupLabel
+
+Names its group. `<ui-command-group-label>` labels the group.
+
+### CommandItem
+
+<TypeTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandItemProps"
+/>
+
+### CommandItemIcon
+
+<TypeTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandItemIconProps"
+/>
+
+### CommandItemText
+
+Shows its command's label, and marks what matched the search in `<mark>`. `<ui-command-item-text>` holds text only.
+
+### CommandShortcut
+
+<TypeTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandShortcutProps"
+/>
+
+### CommandSeparator
+
+Separates commands or groups. `<ui-command-separator>` has the separator role.
+
+### Items as Data
+
+Each command in `items`. Groups are `{ type: "group", label, items }` and separators `{ type: "separator" }`.
+
+<TypeTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandDataItem"
+/>
+
+### State
+
+The same state shows as data attributes on each element.
+
+`Command`:
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandState"
+/>
+
+`CommandInput`:
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandInputState"
+/>
+
+`CommandList`:
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandListState"
+/>
+
+`CommandItem`:
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandItemState"
+/>
+
+`CommandEmpty`:
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandEmptyState"
+/>
+
+`CommandStatus`:
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandStatusState"
+/>
+
+`CommandShortcut`:
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandShortcutState"
+/>
+
+`CommandItemText`, which takes no props of its own:
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandItemTextState"
+/>
+
+`CommandItemIcon`:
+
+<StateTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandItemIconState"
+/>
+
+### Reasons
+
+`event.detail.reason` says why the highlighted command changed:
+
+<ReasonTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandValueChangeReason"
+/>
+
+Why the search text changed:
+
+<ReasonTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandQueryChangeReason"
+/>
+
+And why the stack of pages changed:
+
+<ReasonTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandPagesChangeReason"
+/>
+
+### Controller
+
+The element's `api` property has the same methods.
+
+<ControllerTable
+  path="../../packages/core/src/components/command/command.ts"
+  name="CommandController"
+/>
+
+### Events
+
+Events fire on their own element and don't bubble, with the new state in `event.detail.value` and the `reason` and `event` beside it. Calling `preventDefault()` on a change event cancels it.
+
+| Member              | On                | Description                                                           |
+| ------------------- | ----------------- | --------------------------------------------------------------------- |
+| `value` property    | `ui-command`      | The highlighted command. Setting it highlights, as a controller would |
+| `query` property    | `ui-command`      | The search text                                                       |
+| `pages` property    | `ui-command`      | The stack of pages                                                    |
+| `api` property      | `ui-command`      | The [controller](#controller-1)                                       |
+| `valuechange` event | `ui-command`      | `detail: { value, reason, event, source, index }`                     |
+| `querychange` event | `ui-command`      | `detail: { value: query, reason, event, source, composing }`          |
+| `pageschange` event | `ui-command`      | `detail: { value: pages, reason, event, source }`                     |
+| `action` event      | `ui-command`      | `detail: { value, waitUntil(promise) }`, when a command runs          |
+| `loadmore` event    | `ui-command`      | When the last command is reached                                      |
+| `select` event      | `ui-command-item` | Before `action`. `preventDefault()` skips the `action` event          |
+
+## Accessibility
+
+The command list follows the [WAI-ARIA combobox pattern](https://www.w3.org/WAI/ARIA/apg/patterns/combobox/) with a listbox that's always shown. Focus stays in the input, which points to the highlighted command with `aria-activedescendant`. Every line below is an automated test.
+
+### Keyboard
+
+| Key                | Does                                                                  |
+| ------------------ | --------------------------------------------------------------------- |
+| Typing             | Filters the commands and highlights the best match                    |
+| ArrowDown, ArrowUp | Moves the highlight. Wraps unless `loop="false"`                      |
+| Enter              | Runs the highlighted command, or follows it when it renders as a link |
+| Escape             | Clears the search, then goes back a page                              |
+| Backspace          | In an empty search, goes back a page and restores its query           |
+| An item's shortcut | Runs it while the list is mounted, even when hidden by the search     |
+
+The first available command is highlighted by default. Set `auto-highlight="false"` to wait for an arrow key or pointer movement.
+
+### Tested Behavior
+
+<SpecList spec="command" />
+
+Long lists stay fast and announce their size:
+
+<SpecList spec="command.virtual" />
+
+Also tested:
+
+<SpecList spec="command.enhancements" />
+
+Screen readers hear the same thing in each tested framework, recorded by a virtual screen reader:
+
+<SpecList spec="command.sr" />

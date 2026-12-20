@@ -1,0 +1,174 @@
+---
+title: Storage
+description: Keep a value between visits, follow changes, and read cookies on the server.
+---
+
+Use the storage helpers to save a value and read it back later. They support localStorage, sessionStorage, and cookies, and let you listen for changes.
+
+For a user preference, such as a theme or sidebar state, pass a storage to [`createPreference`](./behaviors/create-preference#remember-the-choice).
+
+## Choose a Storage
+
+Choose by how long the value should last and whether the server needs to read it:
+
+| Storage                | Lasts                         | Shared With             | Server Reads It |
+| ---------------------- | ----------------------------- | ----------------------- | --------------- |
+| `createLocalStorage`   | Until removed                 | Other tabs on the site  | No              |
+| `createSessionStorage` | While the tab is open         | This tab                | No              |
+| `createCookieStorage`  | One year, or `maxAge` seconds | Requests and other tabs | Yes             |
+
+A note you want to keep between visits can use localStorage. A temporary draft can use sessionStorage. A preference that changes server-rendered content can use a cookie.
+
+## Keep a Value
+
+These helpers store strings under a name, which becomes the localStorage or sessionStorage key, or the cookie's name:
+
+```ts
+import { createLocalStorage } from "@ui-sdk/core"
+
+const note = createLocalStorage("note")
+
+note.set("Buy milk")
+note.get()
+note.remove()
+note.get()
+```
+
+The first `get()` returns `"Buy milk"`. After `remove()`, it returns `null`.
+
+<ComponentExample
+  name="behaviors/storage"
+  caption="Type a note and reload. Switch storage types, or open another tab, to see which values carry over."
+/>
+
+## When Storage Is Unavailable
+
+A browser can block storage or run out of space. If a read fails, `get()` returns `null`. For localStorage and sessionStorage, `set` and `remove` return `true` when the write succeeds, or `false` when it fails.
+
+Use `available()` for an initial check. A later write can still fail, so check its return value too:
+
+```ts
+if (!note.available()) {
+  console.log("Saving is unavailable here.")
+}
+
+if (!note.set("Buy milk")) {
+  console.log("The note wasn't saved.")
+}
+```
+
+A full storage may still let you read or remove an existing value.
+
+For cookies, `true` means no error was reported. It doesn't confirm that the cookie was saved or removed.
+
+On the server, localStorage and sessionStorage are unavailable. To read a saved value there, [use a cookie](#read-a-cookie-on-the-server).
+
+## Follow Changes
+
+Read the starting value with `get`, then subscribe to changes. `subscribe` doesn't call your listener with the initial value:
+
+```ts
+function logNote(value: string | null) {
+  console.log(value ?? "")
+}
+
+logNote(note.get())
+const stop = note.subscribe(logNote)
+```
+
+Writes through a storage with the same kind and ID notify listeners on the page, including writes through `note` itself. LocalStorage also follows changes in other tabs. Cookies follow other tabs in browsers that support `cookieStore`.
+
+Call the returned function when you no longer need the subscription, such as when the component unmounts:
+
+```ts
+stop()
+```
+
+## Read a Cookie on the Server
+
+Pass the request's `Cookie` header to read a saved value during server rendering:
+
+```ts
+import { createCookieStorage } from "@ui-sdk/core"
+
+function readDensity(request: Request) {
+  const density = createCookieStorage("density", {
+    cookie: request.headers.get("cookie"),
+  })
+
+  return density.get()
+}
+```
+
+Create the storage inside your request handler, as above, so each visitor's cookie stays separate. In the browser, it reads `document.cookie`.
+
+On the server, `available()` returns `true` when you supply a `Cookie` header, but `set` and `remove` return `false`. The helper reads the request's cookies; it doesn't set response headers. Its `readsOnServer` flag lets helpers such as `createPreference` use the saved value in their initial state.
+
+By default, cookies last one year, use path `/` and `SameSite=Lax`, and use `Secure` on HTTPS pages. You can change these with `maxAge`, `path`, `domain`, `sameSite`, and `secure`.
+
+## Show a Value Before Hydration
+
+The server can't read localStorage or sessionStorage. For styles that depend on a saved value, `script` generates JavaScript that puts it on a `data-*` attribute before hydration:
+
+```ts
+import { createLocalStorage } from "@ui-sdk/core"
+
+const densityStorage = createLocalStorage("density")
+const script = densityStorage.script({
+  attribute: "data-density",
+  values: ["comfortable", "compact"],
+})
+```
+
+Render the element with its default attribute, such as `data-density="comfortable"`. Render `script` as inline JavaScript immediately after that element. It reads the saved value and updates the preceding element's attribute while the page loads.
+
+Only values listed in `values` are written. Missing or invalid saved values leave the attribute as the server rendered it. Attribute names must start with `data-`.
+
+The script updates the attribute. Read the storage when the component mounts and subscribe to keep its state current. When you [render the script in your framework](/docs/server-rendering#render-the-storage-script-yourself), account for the attribute changing before hydration.
+
+Scripts with the same storage kind and ID share one initial read. A cookie storage's `script` returns `undefined`, because the server can render the cookie's value itself.
+
+For user preferences, [apply them with `Preferences`](./behaviors/create-preference) to render one script and keep their attributes up to date.
+
+## API Reference
+
+<TypeTable
+  path="../../packages/core/src/foundation/storage/storage.ts"
+  name="ValueStorage"
+  events={false}
+  examples={{
+    id: "Keep a Value",
+    kind: "Choose a Storage",
+    readsOnServer: "Read a Cookie on the Server",
+    script: "Show a Value Before Hydration",
+    available: "When Storage Is Unavailable",
+    get: "Keep a Value",
+    set: "Keep a Value",
+    remove: "Keep a Value",
+    subscribe: "Follow Changes",
+  }}
+/>
+
+<TypeTable
+  path="../../packages/core/src/foundation/storage/storage.ts"
+  name="CookieStorageOptions"
+  events={false}
+  examples={{
+    cookie: "Read a Cookie on the Server",
+    maxAge: "Read a Cookie on the Server",
+    path: "Read a Cookie on the Server",
+    domain: "Read a Cookie on the Server",
+    sameSite: "Read a Cookie on the Server",
+    secure: "Read a Cookie on the Server",
+  }}
+/>
+
+<TypeTable
+  path="../../packages/core/src/foundation/storage/storage.ts"
+  name="StorageScriptOptions"
+  events={false}
+  examples={{
+    attribute: "Show a Value Before Hydration",
+    values: "Show a Value Before Hydration",
+  }}
+/>

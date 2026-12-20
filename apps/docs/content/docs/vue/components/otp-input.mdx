@@ -1,0 +1,261 @@
+---
+title: OTP Input
+description: Enter a one-time code with support for pasting, autofill, and native form validation.
+---
+
+Use an OTP Input for a short code sent by text or email, like a sign-in or verification code. Each character gets its own slot, and a pasted or autofilled code fills them all at once.
+
+<ComponentExample
+  name="otp-input/basic"
+  caption="Type a six-digit code or paste 123-456. Click a slot to edit it, use the arrow keys to move, and use your usual undo shortcut to undo a change."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/vue @ui-sdk/core
+```
+
+## Composition
+
+Use the following composition to build an `OTPInput`:
+
+```text
+OTPInput
+└── OTPInputGroup
+    ├── OTPInputSlot
+    └── OTPInputSlot
+```
+
+`OTPInput` creates the native input and holds the code. `OTPInputGroup` lays out a run of slots. Each `OTPInputSlot` displays the character at its zero-based `index`. Add `OTPInputSeparator` between groups when the code is easier to read in sections, like the dash in the example above.
+
+Groups and separators change the presentation of one value. They do not create additional fields or tab stops: the slots display the value of a single native input, which handles selection, paste, undo, form submission, and autofill. It uses `autocomplete="one-time-code"` so supported browsers and password managers can offer a saved or received code.
+
+## Usage
+
+Import the parts and put them together:
+
+```vue
+<script setup lang="ts">
+import { OTPInput, OTPInputGroup, OTPInputSlot } from "@ui-sdk/vue/otp-input"
+</script>
+
+<template>
+  <OTPInput :max-length="4" aria-label="Verification code">
+    <OTPInputGroup>
+      <OTPInputSlot :index="0" />
+      <OTPInputSlot :index="1" />
+      <OTPInputSlot :index="2" />
+      <OTPInputSlot :index="3" />
+    </OTPInputGroup>
+  </OTPInput>
+</template>
+```
+
+## Four Digits
+
+Set `max-length` to the code's length and render that many slots. The default length is six.
+
+<ComponentExample
+  name="otp-input/four-digits"
+  caption="Enter four digits in PIN. Once it is full, typing another digit replaces the selected slot. Click another slot to edit it."
+/>
+
+## Alphanumeric
+
+Set `pattern` to `digits`, `letters`, or `alphanumeric`. The default is `digits`. The pattern filters characters and selects a suitable keyboard on touch devices.
+
+<ComponentExample
+  name="otp-input/alphanumeric"
+  caption="Type letters and digits into Recovery code, or paste ab12-cd34. The hyphen is removed and the eight characters fill the slots."
+/>
+
+## Custom Pattern
+
+Pass a regular expression, such as `/[0-9A-F]/i` to accept hexadecimal characters. Use `input-mode` to choose the keyboard separately. The example displays letters in uppercase without changing their stored case.
+
+<ComponentExample
+  name="otp-input/pattern"
+  caption="Try typing 12zzab into Device code. The z characters are rejected; the accepted value is 12ab, displayed as 12AB."
+/>
+
+## Validation
+
+Inside a [Field](./field), pass `invalid` when your code rejects the value, such as a code the server didn't accept. The field marks the input with `aria-invalid` and connects its `FieldError`. Outside a field, pass `aria-invalid` and `aria-describedby` yourself.
+
+<ComponentExample
+  name="otp-input/invalid"
+  caption="Verification code is marked invalid, and the error below explains why. Edit any digit to clear the error."
+/>
+
+## Controlled
+
+Use `v-model:value` to bind the code. `@value-change` also receives the change details. Call `details.cancel()` in the change callback to reject a change. Incoming values are filtered by the pattern and limited to `max-length`, just like typed values.
+
+<ComponentExample
+  name="otp-input/controlled"
+  caption="Enter, paste, or delete digits in One-time password. The console logs each new code and its reason."
+/>
+
+See [State and Events](../state-and-events) for the shared state conventions. The [reason](#reasons) distinguishes typing, pasting, undo, and controller actions.
+
+## On Complete
+
+`@value-commit` runs when a change fills every slot, including typing, paste, autofill, and controller writes. Changing an already-full code runs it again. Form resets and page restoration do not.
+
+<ComponentExample
+  name="otp-input/complete"
+  caption="Fill all six slots. The console logs the complete code and the change reason. Replace a digit to log it again; deleting one logs nothing."
+/>
+
+## Forms
+
+Set `name` to include the code in `FormData`. `required` blocks an empty code, and a partial code fails length validation. Reset restores the default value. Use `form` to associate a control outside the form with its ID.
+
+<ComponentExample
+  name="otp-input/form"
+  caption="Choose Verify with an empty or partial code to see validation. Enter all six digits and choose Verify to log the form values. Recovery code sits outside the form but submits with it. Reset clears both fields."
+/>
+
+A typed partial code reports `tooShort`. Partial default values and controller writes are checked through the native input's pattern, because browsers do not apply minlength validation to those values.
+
+## Disabled and Read-Only
+
+A disabled input cannot be focused, changed, or submitted. `read-only` prevents changes while keeping the input focusable and included in form data.
+
+```vue
+<OTPInput disabled default-value="123456" aria-label="Disabled code">
+  ...
+</OTPInput>
+<OTPInput read-only default-value="654321" aria-label="Read-only code">
+  ...
+</OTPInput>
+```
+
+## Controller
+
+Create a `createOTPInputController()` and pass it as `controller` to read, fill, clear, or focus the input from another control. Writes use the `imperative` reason and pass through the same filtering and change callbacks as typing.
+
+```vue
+<script setup lang="ts">
+const code = createOTPInputController()
+</script>
+
+<template>
+  <button @click="code.setValue('123456')">Fill</button>
+  <button @click="code.clear()">Clear</button>
+  <button @click="console.log(code.getValue())">Read</button>
+  <button @click="code.focus()">Focus</button>
+  <OTPInput :controller="code" aria-label="Verification code"> ... </OTPInput>
+</template>
+```
+
+[Controllers](../controllers) covers creating and sharing a controller.
+
+## Custom Rendering
+
+The root's state exposes all `slots`. Each slot exposes `char`, `active`, and `hasFakeCaret` if you want to draw its contents yourself. See [Parts and Composition](../parts-and-composition) for the rendering conventions.
+
+## Styling
+
+Draw the active slot and caret with `data-active` and `data-fake-caret`. The examples include the caret animation and disable it for reduced motion. Keep `position: relative` on each slot so its caret stays inside it.
+
+Each part has a `data-slot`, such as `otp-input-slot`, and its state attributes are listed under [Data Attributes](#data-attributes).
+
+## Data Attributes
+
+### OTPInput [#data-attributes-otpinput]
+
+<DataAttributes component="otp-input" part="root" />
+
+### OTPInputGroup [#data-attributes-otpinputgroup]
+
+<DataAttributes component="otp-input" part="group" />
+
+### OTPInputSlot [#data-attributes-otpinputslot]
+
+<DataAttributes component="otp-input" part="slot" />
+
+### OTPInputSeparator [#data-attributes-otpinputseparator]
+
+<DataAttributes component="otp-input" part="separator" />
+
+## API Reference
+
+Props are the same as below, and callbacks are events. `id`, `autofocus`, `aria-label`,
+`aria-labelledby`, `aria-describedby`, `aria-invalid`, `aria-busy`, `aria-required`, `aria-errormessage` and `aria-details` go to the input.
+
+### OTPInput
+
+<TypeTable
+  path="../../packages/core/src/components/otp-input/otp-input.ts"
+  name="OTPInputOptions"
+/>
+
+### OTPInputSlot
+
+<TypeTable
+  path="../../packages/core/src/components/otp-input/otp-input.ts"
+  name="OTPInputSlotProps"
+/>
+
+### State
+
+What render functions, state-based class names and slots receive. The root, groups and separators get the
+input's state.
+
+<StateTable
+  path="../../packages/core/src/components/otp-input/otp-input.ts"
+  name="OTPInputState"
+/>
+
+Slots get their own:
+
+<StateTable
+  path="../../packages/core/src/components/otp-input/otp-input.ts"
+  name="OTPInputSlotState"
+/>
+
+### Reasons
+
+`details.reason` says why the code changed. Autofill and a code from the keyboard's suggestions are `input-change`.
+
+<ReasonTable
+  path="../../packages/core/src/components/otp-input/otp-input.ts"
+  name="OTPInputValueChangeReason"
+/>
+
+### Controller
+
+Create one with `createOTPInputController()` and pass it as `controller`.
+
+`setValue()` and `clear()` take an optional `{ reason, event }`, and run the change callback like typing.
+
+<ControllerTable
+  path="../../packages/core/src/components/otp-input/otp-input.ts"
+  name="OTPInputController"
+/>
+
+### Events
+
+Events get the code first, then the details. `v-model` only updates when the change event wasn't canceled.
+
+| Binding         | On         | Receives                                                        |
+| --------------- | ---------- | --------------------------------------------------------------- |
+| `v-model:value` | `OTPInput` | The code                                                        |
+| `@value-change` | `OTPInput` | `(value, details)`: the new code and the [reason](#reasons)     |
+| `@value-commit` | `OTPInput` | `(value, details)`: the full code and the reason that filled it |
+
+## Accessibility
+
+Name the input with FieldLabel, a native label, `aria-label`, or `aria-labelledby`. Screen readers encounter one input with the whole code; the visual slots, groups, and separators are hidden from them.
+
+### Keyboard
+
+The input keeps its native keys. Arrow keys, Home, and End move the selection between slots, Backspace deletes, and your usual shortcuts undo and redo. Pasting a code such as `123-456` removes the separators.
+
+### Tested Behavior
+
+Every line below is an automated test.
+
+<SpecList spec="otp-input" />

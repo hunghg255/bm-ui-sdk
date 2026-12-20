@@ -1,0 +1,27 @@
+{
+  "title": "Core",
+  "pages": [
+    "build-a-component",
+    "kernel/define-a-primitive",
+    "kernel/render-a-primitive",
+    "kernel/style-a-component",
+    "compose-behaviors",
+    "kernel/handle-changes",
+    "customize-a-behavior",
+    "reference",
+    "[Changelog](/docs/core/changelog)",
+    "---Utilities---",
+    "text",
+    "number",
+    "date",
+    "color",
+    "image",
+    "storage",
+    "platform",
+    "mobile",
+    "behaviors",
+    "---Tools---",
+    "observe",
+    "testing"
+  ]
+}

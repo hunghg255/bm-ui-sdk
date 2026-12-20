@@ -1,0 +1,270 @@
+---
+title: Input
+description: Enter text, add a clear button, and connect the value to your form or state.
+---
+
+An input is a native text field for short values like a name, an email address or a search. It works inside a field and a form, and adds a clear button, text around the input, and change reasons.
+
+<ComponentExample
+  name="input/basic"
+  caption="Edit the website, then press Clear website. The text clears, focus returns to the input and the console logs the reason. Pressing https:// focuses the input too."
+/>
+
+## Installation
+
+```bash
+npm install @ui-sdk/web @ui-sdk/core
+```
+
+Importing the component defines its elements. On the server the import does nothing.
+
+```ts
+import "@ui-sdk/web/input"
+```
+
+## Composition
+
+Use the following composition to build a `ui-input` or a `ui-input-group`:
+
+```text
+ui-input
+└── input
+
+ui-input-group
+├── ui-input
+│   └── input
+└── ui-input-clear
+    └── button
+```
+
+`<ui-input>` wraps your own `<input>`, so put its type, placeholder, autocomplete and other native attributes on the input. `<ui-input-group>` holds text or buttons around it, and `<ui-input-clear>` wraps a button that empties it.
+
+## Usage
+
+Import the parts and put them together:
+
+```html
+<script type="module">
+  import "@ui-sdk/web/input"
+</script>
+
+<ui-input-group>
+  <ui-input><input type="search" aria-label="Search" /></ui-input>
+  <ui-input-clear
+    ><button type="button" aria-label="Clear search"></button
+  ></ui-input-clear>
+</ui-input-group>
+```
+
+## Fields
+
+Wrap the input in a [Field](./field) to give it a visible label, a description and errors. The field also supplies its `name` when the input has none.
+
+```html
+<ui-field name="username">
+  <ui-field-label>Username</ui-field-label>
+  <ui-input><input autocomplete="username" /></ui-input>
+  <ui-field-description
+    >Choose a unique username for your account.</ui-field-description
+  >
+</ui-field>
+```
+
+## Disabled and Read Only
+
+Set `disabled` on the input or its field to prevent editing and leave it out of the tab order and the submitted values. A `readonly` input can still be focused, selected and submitted.
+
+```html
+<ui-field disabled>
+  <ui-field-label>Email</ui-field-label>
+  <ui-input><input type="email" value="hollis@example.com" /></ui-input>
+</ui-field>
+
+<ui-field>
+  <ui-field-label>Profile URL</ui-field-label>
+  <ui-input><input readonly value="example.com/hollis" /></ui-input>
+</ui-field>
+```
+
+## Validation
+
+Use native constraints such as `required`, `type="email"` and `pattern`. The field shows its error after a submit attempt and updates it as the value changes. Set the field's `invalid` property for an error your app decides; the input gets `aria-invalid`. [Field](./field#validation) covers the error parts and their matches.
+
+```html
+<ui-field name="email">
+  <ui-field-label>Email</ui-field-label>
+  <ui-input><input type="email" required /></ui-input>
+  <ui-field-error match="valueMissing"
+    >Enter your email address.</ui-field-error
+  >
+  <ui-field-error match="true">That email is already in use.</ui-field-error>
+</ui-field>
+```
+
+```ts
+document.querySelector("ui-field")!.invalid = emailTaken ? true : undefined
+```
+
+## Input Group
+
+Place text or buttons around an input with `<ui-input-group>`. Pressing the group's text focuses the input. The text is display content, not part of the submitted value.
+
+```html
+<ui-input-group>
+  <span>https://</span>
+  <ui-input><input aria-label="Website" placeholder="example" /></ui-input>
+  <span>.com</span>
+</ui-input-group>
+```
+
+## Clear Button
+
+`<ui-input-clear>` shows while the input has text it can clear. Pressing its button empties the value, reports `clear-press` and returns focus to the input. `valuechange` and native `input` listeners receive the change too. Escape in a filled input clears it the same way, so a dialog around it closes only once the input is empty.
+
+```html
+<ui-input-group>
+  <ui-input><input type="search" aria-label="Search people" /></ui-input>
+  <ui-input-clear>
+    <button type="button" aria-label="Clear search">
+      <svg aria-hidden="true">…</svg>
+    </button>
+  </ui-input-clear>
+</ui-input-group>
+```
+
+## Controlled
+
+Set the element's `value` property and listen for `valuechange` to keep the text in your own state. Native `input` events still work.
+
+```ts
+const input = document.querySelector("ui-input")!
+input.value = "Hollis Grant"
+input.addEventListener("valuechange", (event) => setName(event.detail.value))
+```
+
+See [State and Events](../state-and-events) for the shared controlled-state conventions. Input's [reasons](#reasons) tell typing, clearing, resetting and controller changes apart.
+
+## Filtering What's Typed
+
+Call `event.preventDefault()` in the `valuechange` listener to reject a change. The previous text and caret position are restored.
+
+```html
+<ui-input><input inputmode="numeric" maxlength="6" /></ui-input>
+```
+
+```ts
+input.addEventListener("valuechange", (event) => {
+  if (!/^\d*$/.test(event.detail.value)) event.preventDefault()
+})
+```
+
+## Controller
+
+Use the element's `api` for actions outside the input. Its methods update the input through the same `valuechange` events as typing.
+
+```html
+<ui-input><input aria-label="Message" /></ui-input>
+<button type="button" data-action="reply">Quick Reply</button>
+<button type="button" data-action="clear">Clear</button>
+<button type="button" data-action="focus">Focus</button>
+```
+
+```ts
+const message = document.querySelector("ui-input")!.api
+document
+  .querySelector('[data-action="reply"]')!
+  .addEventListener("click", () => message.setValue("On my way!"))
+document
+  .querySelector('[data-action="clear"]')!
+  .addEventListener("click", () => message.clear())
+document
+  .querySelector('[data-action="focus"]')!
+  .addEventListener("click", () => message.focus())
+```
+
+[Controllers](../controllers) covers an element's `api`.
+
+## Passwords and Files
+
+Use [Password Input](./password-input) to show and hide a password. A native file input works with `type="file"`; use [File Input](./file-input) for dropping, previews and validation.
+
+## Styling
+
+Each part has a `data-slot`, such as `input-group`, and shows its state through the attributes listed under [Data Attributes](#data-attributes). Use `data-filled`, `data-disabled`, `data-readonly` and `data-required` on the input, and the field's validation and focus attributes inside a field. For a group's focus ring, style `:has(input:focus-visible)`, so a focused button inside it keeps its own ring.
+
+## Data Attributes
+
+### `<ui-input>` [#data-attributes-input]
+
+<DataAttributes component="input" part="root" />
+
+### `<ui-input-group>` [#data-attributes-inputgroup]
+
+<DataAttributes component="input-group" part="group" />
+
+### `<ui-input-clear>` [#data-attributes-inputclear]
+
+<DataAttributes component="input-group" part="clear" />
+
+## API Reference
+
+Put native attributes on the `<input>`, where `value` is the default. The `<ui-input>` element's `value` property reads and writes the text, and its `api` has the controller's methods. `onValueChange` is the `valuechange` event, which doesn't bubble: `event.detail` has the `value` and the `reason`, and `preventDefault()` cancels the change.
+
+### Input
+
+<TypeTable
+  path="../../packages/core/src/components/input/input.ts"
+  name="InputOptions"
+/>
+
+<TypeTable
+  path="../../packages/core/src/components/input/input.ts"
+  name="InputProps"
+/>
+
+### InputGroup
+
+<TypeTable
+  path="../../packages/core/src/components/input/input.ts"
+  name="InputGroupOptions"
+/>
+
+### InputClear
+
+Wraps a `<button>` that empties the input in its group and focuses it. It shows only while there's text to clear.
+
+### State
+
+<StateTable
+  path="../../packages/core/src/components/input/input.ts"
+  name="InputState"
+/>
+
+`<ui-input-group>` and `<ui-input-clear>` receive the state of the input inside the group.
+
+<StateTable
+  path="../../packages/core/src/components/input/input.ts"
+  name="InputGroupState"
+/>
+
+### Reasons
+
+<ReasonTable
+  path="../../packages/core/src/components/input/input.ts"
+  name="InputValueChangeReason"
+/>
+
+### Controller
+
+The `<ui-input>` element's `api` property has these methods.
+
+<ControllerTable
+  path="../../packages/core/src/components/input/input.ts"
+  name="InputController"
+/>
+
+## Accessibility
+
+Give the input a visible field label or an `aria-label`, and give the clear button an accessible name. The native input keeps standard text editing, selection, autocomplete and form behavior.
+
+<SpecList spec="input" />

@@ -1,0 +1,72 @@
+---
+title: Reference
+description: Find the pieces you need to build your component.
+---
+
+Find the Core helpers for managing state, adding interactions, and working with the browser. Each section has a small example and links to the relevant guide.
+
+ui-sdk hasn't reached 1.0 yet, so any of these can still change between releases. The ones marked experimental are the likeliest to.
+
+## State and Parts
+
+`definePrimitive` puts a component's state, methods and parts together. Inside its `api`, use `createChange` to report a change:
+
+```ts
+import { createChange } from "@ui-sdk/core"
+
+const change = createChange(context)
+
+return {
+  mute: () => change("muted", true, { reason: "press" }),
+}
+```
+
+Calling `mute` reports the new value through `onMutedChange`. The same helper handles both controlled and uncontrolled state, as the [controlled mute button](./kernel/handle-changes#control-the-state) shows.
+
+- [Define a Primitive](./kernel/define-a-primitive) covers options, slots, events and cleanup.
+- [Handle Changes](./kernel/handle-changes) covers callbacks, controlled state and undo.
+
+## Add an Interaction
+
+Say you're building a row of buttons. `createRovingFocus` gives the row one Tab stop and moves between buttons with the Left and Right arrow keys. Inside the primitive's `api`:
+
+```ts
+import { createRovingFocus } from "@ui-sdk/core"
+
+const roving = createRovingFocus(context, {
+  slot: "item",
+  key: "focused",
+  orientation: () => "horizontal",
+  loop: () => true,
+})
+```
+
+This chooses how focus moves. [`createRovingFocus`](./behaviors/create-roving-focus) shows how to connect it to the buttons. [Compose Behaviors](./compose-behaviors) uses it to build the star rating.
+
+For other interactions, start here:
+
+| I want to…                                  | Guide                                                                                                                                          |
+| ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Choose one or more items                    | [`createSelection`](./behaviors/create-selection)                                                                                              |
+| Reorder items or move them between lists    | [`createReorder`](./behaviors/create-reorder), [`createTransfer`](./behaviors/create-transfer)                                                 |
+| Move, resize or swipe an element            | [`createMove`](./behaviors/create-move), [`createResize`](./behaviors/create-resize), [`createSwipeActions`](./behaviors/create-swipe-actions) |
+| Render a long list or edit an item in place | [`createVirtualizer`](./behaviors/create-virtualizer), [`createInlineEdit`](./behaviors/create-inline-edit)                                    |
+| Navigate and expand nested items            | [`createTreeCollection`](./behaviors/create-tree-collection)                                                                                   |
+| Animate a change in layout                  | [`bindPanel`](./behaviors/bind-panel), [`animateIn`](./behaviors/animate-in)                                                                   |
+| Position and dismiss a popup                | [`createPopup`](./behaviors/create-popup), [`position`](./behaviors/position)                                                                  |
+| Pan, zoom or connect items on a canvas      | [`createViewport`](./behaviors/create-viewport), [`createConnect`](./behaviors/create-connect)                                                 |
+| Work with calendar dates                    | [Dates](./date)                                                                                                                                |
+
+## Use a Helper on Its Own
+
+Some helpers work without a primitive. For example, after a copy succeeds, you can announce it to a screen reader:
+
+```ts
+import { announce } from "@ui-sdk/core"
+
+announce("Copied")
+```
+
+[Platform](./platform) covers announcements, page direction and keyboard shortcuts. [Text](./text) covers searching, matching and language.
+
+To check what you've built, [Testing](./testing) shows how to test state, keyboard behavior and accessibility.

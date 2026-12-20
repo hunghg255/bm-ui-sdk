@@ -1,0 +1,78 @@
+---
+title: Get Started
+description: Paste one prompt into your agent and you're set up. Then pick where to go next.
+---
+
+UI SDK is a library of behaviors, like popups, lists and typeahead, that your agent puts together into components. It works with React, Vue, Svelte, Solid, Web Components and Angular.
+
+New here? The [Introduction](/docs/core) shows how it all works.
+
+## Quick Start
+
+Pick your framework, then copy this prompt into your agent.
+
+<include>../../shared/setup-prompt.mdx</include>
+
+Then ask your agent to build a component:
+
+```text prompt
+Build a search field with ui-sdk: a text input and a Clear button that only shows when there's text. Clear empties the input and puts focus back in it. Use our existing styles.
+```
+
+## Find a Component
+
+<ComponentCards names="select field tabs combobox date-picker menu" />
+
+Or [see all components](/docs/components).
+
+## Build Your Own
+
+<Cards>
+  <Card
+    title="Core"
+    href="/docs/core"
+    description="The behaviors, and how they fit together."
+  />
+  <Card
+    title="Build a Component"
+    href="/docs/core/build-a-component"
+    description="Build a toggle button, then render it in your framework."
+  />
+  <Card
+    title="Behaviors"
+    href="/docs/core/behaviors"
+    description="Focus, selection, popups and the other pieces your components are made of."
+  />
+  <Card
+    title="Compose Behaviors"
+    href="/docs/core/compose-behaviors"
+    description="Build a star rating with shared state and keyboard navigation."
+  />
+</Cards>
+
+## Work with Agents
+
+<Cards>
+  <Card
+    title="Build with an Agent"
+    href="/docs/agents/build-with-an-agent"
+    description="Give an agent the right context, build a small version, and check how it behaves."
+  />
+  <Card
+    title="Skills"
+    href="/docs/agents/skills"
+    description="Help your agent build custom components with @ui-sdk/core."
+  />
+  <Card
+    title="Connect an Agent"
+    href="/docs/agents/connect-an-agent"
+    description="Let an agent read your components and call their actions."
+  />
+  <Card
+    title="WebMCP"
+    href="/docs/agents/connect-an-agent/webmcp"
+    description="Let the agent built into a browser read and use your components."
+  />
+</Cards>
+
+See what's new in the [changelog](/docs/core/changelog).

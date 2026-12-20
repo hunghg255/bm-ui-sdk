@@ -1,0 +1,143 @@
+---
+title: Get Started
+description: Let an agent read your components and call their actions.
+---
+
+`createAgent` connects an agent to the ui-sdk components in your app. It can read their state, find the actions they support, and call those actions through the component's API.
+
+In this example, an agent reads a text field labeled "Project name" and changes it from "Apollo" to "Atlas".
+
+For a complete app you can run, follow the [Guide](./guide). It takes you from a Vite project to using a Select through the console and ChatGPT.
+
+## Create the Bridge
+
+Create the bridge once. These examples use React:
+
+```ts title="agent.ts"
+import { createAgent } from "@ui-sdk/react/agent"
+
+const agent = createAgent()
+
+export { agent }
+```
+
+The bridge finds the components already on the page when you create it, and registers new ones as they're created, so you can create it at startup or later, when an assistant opens.
+
+Use the agent entry from the same package as your components:
+
+| Framework      | Import From             |
+| -------------- | ----------------------- |
+| React          | `@ui-sdk/react/agent`   |
+| Vue            | `@ui-sdk/vue/agent`     |
+| Svelte         | `@ui-sdk/svelte/agent`  |
+| Solid          | `@ui-sdk/solid/agent`   |
+| Web Components | `@ui-sdk/web/agent`     |
+| Angular        | `@ui-sdk/angular/agent` |
+
+## Add a Component
+
+Render a ui-sdk input with an accessible name:
+
+```tsx
+import { Input } from "@ui-sdk/react/input"
+import "./agent"
+
+function ProjectName() {
+  return <Input aria-label="Project name" defaultValue="Apollo" />
+}
+
+export { ProjectName }
+```
+
+The name helps both people using a screen reader and agents identify the input. A [Field label](/docs/components/field) works too.
+
+## Read the Page
+
+After the component renders, call `snapshot`:
+
+```ts
+import { agent } from "./agent"
+
+const components = agent.snapshot()
+```
+
+For this page, it returns:
+
+```json
+[
+  {
+    "ref": "c1",
+    "component": "input",
+    "label": "Project name",
+    "value": "Apollo",
+    "actions": ["setValue", "clear"]
+  }
+]
+```
+
+`ref` identifies this component. `actions` lists what the agent can ask it to do now.
+
+The snapshot includes ui-sdk components. A plain `<a href>` or a router link isn't one, so the agent can't find or press it. Render a link the agent should follow through a `Button`, as the Links section of the Button page shows, and it's listed with a `press` action. The snapshot can also include components that left the page, such as a field in a closed tab, marked with `offPage: true`. A page with more than 100 components lists the first 100 and ends with an entry that says how many more there are; use `query` to find the rest.
+
+## Change a Value
+
+Use `act` to call one of the input's actions:
+
+```ts
+const result = await agent.act({
+  steps: [{ ref: "Project name", action: "setValue", args: ["Atlas"] }],
+})
+```
+
+The input now reads **Atlas**. Its `onValueChange` callback runs with `details.source === "agent"`, so your app can respond to the change or cancel it. [Permissions](./permissions) covers those checks.
+
+You can use the label or the `ref` from the snapshot. A label matches whole words regardless of case and accents, so `"project name"` works too. If a label is ambiguous, the bridge returns an error with the matches. Use a specific `ref` to choose one.
+
+`result.steps` reports what each step changed, and `result.values` contains the current field values. A callback can cancel a change, so check those values when you need to know what took effect.
+
+Put several steps in one call to run them in order. If a step fails, `result.ok` is `false` and `result.error` tells you which step failed and why. Earlier steps stay applied.
+
+## Find List Items
+
+For components with choices, such as a Select or Combobox, `query` with `within` lists the available values. For a Select labeled **Region**:
+
+```ts
+const found = await agent.query({ within: "Region", text: "Europe" })
+if ("error" in found) {
+  throw new Error(found.error)
+}
+const [region] = found
+```
+
+`query` returns `{ error }` when nothing on the page is named **Region**. Otherwise `region.items` holds up to 50 matching choices, each with a `value` and `label`, and `region.more` says how many matched beyond that. Leave out `text` to list the first 50, and pass `from: 50` for the next 50. `query()` opens nothing unless you pass `closed: true`. When a list's items only show while it's open, `items` is empty and `note` says so.
+
+`query` also finds components without listing the page. `agent.query({ text: "Europe" })` returns the components whose label or row text has that word, and lists whose choices match, with those choices under them. `kind` keeps one kind, such as `"select"`.
+
+## Connect the Tools
+
+`agentTools` describes `snapshot`, `act`, and `query` with names, descriptions, and JSON Schemas:
+
+```ts
+import { agentTools } from "@ui-sdk/react/agent"
+```
+
+Use these definitions when setting up your agent's tools. Route each tool call to the matching method on `agent` and return its result to the model. Your model SDK determines how you register and handle those calls.
+
+What the tools return comes from the page, so it can include text your users wrote, like a name in a table row. Their descriptions tell the model to treat it as data. Before an agent changes something that matters, have a person confirm it with [Permissions](./permissions).
+
+When your model runs on your server, [send the calls to the page](./run-on-your-server) and return the results. For a browser that supports WebMCP, [register the tools with the browser](./webmcp).
+
+## Your Own Components
+
+A component built with [`definePrimitive`](/docs/core/kernel/define-a-primitive) joins the bridge too. Its `agent` key lists the API methods an agent can call, like `agent: { actions: ["setValue"] }`. Without one, methods named like changes, such as `setValue` or `toggle`, become its actions, and event handlers such as `keydown` stay internal.
+
+The snapshot reads the primitive's `controlled` state keys. If none are declared, it reads `open`, `value`, and `checked` when present. [The Agent Key](./your-components) shows how to add the key and what each part of it does.
+
+## Next Steps
+
+- [Permissions](./permissions): approve, refuse, or cancel an agent's changes.
+- [Observe Changes](./observe-changes): keep the agent up to date with what the person changed.
+- [History and Undo](./history-and-undo): record changes, undo them, and preview suggestions.
+- [Run the Model on Your Server](./run-on-your-server): keep the model on your server and run the tools in the browser.
+- [WebMCP](./webmcp): make the tools available to a browser agent.
+- [Reference](./reference): look up options, methods, and return values.
