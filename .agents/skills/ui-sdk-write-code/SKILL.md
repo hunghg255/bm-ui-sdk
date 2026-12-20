@@ -64,7 +64,7 @@ pnpm --filter examples build   # when you touched examples
 pnpm test:pr                   # the specs your change reaches
 ```
 
-Then run each framework's own lint rules on the files you touched: `npx eslint <files>` (`pnpm lint:idioms` runs them on the whole repo, as CI does). Fix what each one reports and run it again until all pass. Older errors are listed in `eslint-suppressions.json`; when you fix one, run `pnpm lint:idioms --prune-suppressions`.
+Then run each framework's own lint rules on the files you touched: `npx oxlint <files>`, and `npx eslint <files>` for `.vue` and `.svelte` files, which oxlint can't parse (`pnpm lint:idioms` runs both on the whole repo, as CI does). Fix what each one reports and run it again until all pass. Older errors are switched off per file in `.oxlintrc.json` and listed in `eslint-suppressions.json`; when you fix one, delete its line from `.oxlintrc.json`, or run `npx eslint packages examples apps/playground/src --prune-suppressions`.
 
 ## 5. Read it cold
 

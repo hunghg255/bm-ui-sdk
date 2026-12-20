@@ -21,6 +21,7 @@ Arguments narrow it: a ref becomes `--base`; framework names keep only those exp
 Then run each framework's own lint rules on what changed, so the experts spend their review on what a linter can't catch:
 
 ```sh
+git diff --name-only <base>...HEAD | xargs npx oxlint
 git diff --name-only <base>...HEAD | xargs npx eslint --no-warn-ignored
 ```
 
