@@ -6,14 +6,14 @@ bm-ui-sdk is a fork of [vercel-labs/ui](https://github.com/vercel-labs/ui)
 
 ## Current base
 
-| | |
-|---|---|
-| Upstream commit | [`8285d3442736d1a6d26a31c2f34d5672a5e254be`](https://github.com/vercel-labs/ui/commit/8285d3442736d1a6d26a31c2f34d5672a5e254be) |
-| Upstream version | `@ui-sdk/*` **0.1.0-beta.24** (npm, 2026-12-03) |
-| Commit date | 2026-12-03, "chore: version packages (beta) (#1650)" |
-| Tag in this repo | `sdk-v0.1.0-beta.24` |
-| Branch in this repo | `upstream`: upstream as it was at the base, never edited by us |
-| Synced on | 2026-12-20 |
+|                     |                                                                                                                                 |
+| ------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Upstream commit     | [`8285d3442736d1a6d26a31c2f34d5672a5e254be`](https://github.com/vercel-labs/ui/commit/8285d3442736d1a6d26a31c2f34d5672a5e254be) |
+| Upstream version    | `@ui-sdk/*` **0.1.0-beta.24** (npm, 2026-12-03)                                                                                 |
+| Commit date         | 2026-12-03, "chore: version packages (beta) (#1650)"                                                                            |
+| Tag in this repo    | `sdk-v0.1.0-beta.24`                                                                                                            |
+| Branch in this repo | `upstream`: upstream as it was at the base, never edited by us                                                                  |
+| Synced on           | 2026-12-20                                                                                                                      |
 
 Upstream doesn't tag releases, so each base is the "version packages" commit
 that bumped `packages/core/package.json` to the version on npm. To find it for
@@ -65,12 +65,46 @@ possible. Sources keep importing `@ui-sdk/*`; only the packed tarballs are
 renamed. Files we only add (`UPSTREAM.md`, `BM-CHANGELOG.md`, `NOTICE`,
 `bm-release.json`, `scripts/bm/`) never conflict.
 
+## Tooling that differs from upstream
+
+|                                        | Upstream                                                       | bm-ui-sdk                                                                                                                                      |
+| -------------------------------------- | -------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Build of core, react, vue, web         | esbuild (`scripts/build/transpile.mjs`) + tsc 5.9 declarations | tsdown 0.23 on Rolldown 1.5 (`scripts/build/tsdown-build.mjs`), declarations from TypeScript 7.1                                               |
+| Build of solid, svelte, angular        | esbuild + babel, svelte-package, ng-packagr                    | unchanged                                                                                                                                      |
+| TypeScript 7 (typecheck, declarations) | 7.0                                                            | 7.1.2 (`typescript7` in `pnpm-workspace.yaml`); react's `typescript` is 7.1 too (`catalog:ts7`)                                                |
+| Lint                                   | ESLint for every framework                                     | oxlint (`.oxlintrc.json`) for React and Solid, loading the same ESLint plugins; ESLint only for `.vue` and `.svelte`, which oxlint can't parse |
+| Format                                 | Prettier                                                       | oxfmt (`.oxfmtrc.json`, `htmlWhitespaceSensitivity: "strict"` so template text keeps its whitespace)                                           |
+
+Why the tsdown options are what they are (`tsdown-build.mjs`):
+
+- `unbundle`: one output module per source module, as before, so singletons
+  like the layer stack stay in one module and `#dev` and framework imports are
+  left to the consumer's bundler.
+- `dts.generator: "tsgo"`: declarations from TypeScript 7.1's emit API
+  (rolldown-plugin-dts), run on `scripts/typescript7`.
+- `banner`: "use client" on every React module except `--server` ones.
+- `pure-annotations.mjs`: Rolldown doesn't add `/* @__PURE__ */` before
+  `new Map()`, `new Set()`, `Symbol.for()` and the like, as esbuild did, so this
+  plugin adds it with esbuild's rule.
+
+When syncing:
+
+- A conflict in a file that only differs by formatting: take upstream's
+  version, then run `pnpm format:write`.
+- Upstream's `scripts/build/transpile.mjs` and `declarations.mjs` changes still
+  matter for solid and the Nuxt module; mirror build changes for the other
+  packages into `tsdown-build.mjs`.
+- New ESLint rules or suppressions upstream for React or Solid files go into
+  `.oxlintrc.json` (per-file `"off"` overrides for suppressions).
+
 ## Checks
 
 ```bash
 pnpm install
 pnpm --filter @ui-sdk/core --filter @ui-sdk/react build
 pnpm --filter @ui-sdk/core --filter @ui-sdk/react typecheck
+pnpm lint:idioms && pnpm format
+pnpm check:packages
 (cd packages/core && npx vitest run)
 (cd packages/react && npx vitest run)
 cd tests && npx playwright test --project=react --project=react-ssr --project=react-data
