@@ -133,12 +133,16 @@ function createGridFocus<State extends object>(
       }
     | undefined
 
-  const allowed = (cell: GridCell) =>
+  const inside = (cell: GridCell) =>
     cell.row >= 0 &&
     cell.col >= 0 &&
     cell.row < options.rows() &&
-    cell.col < options.cols() &&
-    !options.disabled?.(cell)
+    cell.col < options.cols()
+  const allowed = (cell: GridCell) => inside(cell) && !options.disabled?.(cell)
+  // The active cell while it's still in the grid: rows or columns removed
+  // under it would otherwise leave no cell with the tab stop.
+  const current = (cell: GridCell | null | undefined) =>
+    cell && inside(cell) ? cell : null
 
   function firstAllowed(state: State) {
     const rows = options.rows()
@@ -246,7 +250,7 @@ function createGridFocus<State extends object>(
      */
     tabIndex(state: State, cell: GridCell) {
       return sameCell(
-        (state[options.key] as GridCell | null) ?? firstAllowed(state),
+        current(state[options.key] as GridCell | null) ?? firstAllowed(state),
         cell
       )
         ? "0"
@@ -308,7 +312,7 @@ function createGridFocus<State extends object>(
       if (event.defaultPrevented || event.altKey) {
         return false
       }
-      const from = active() ?? firstAllowed(store.get())
+      const from = current(active()) ?? firstAllowed(store.get())
       if (!from) {
         return false
       }
