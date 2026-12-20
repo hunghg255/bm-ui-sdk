@@ -11,15 +11,8 @@ import ts from "typescript"
 const notPublic = ["./renderer"]
 
 // Packages whose public entries make up the surface.
-const documentedPackages = [
-  "core",
-  "react",
-  "solid",
-  "vue",
-  "svelte",
-  "web",
-  "angular",
-]
+// bm-ui-sdk: core and React only.
+const documentedPackages = ["core", "react"]
 
 /**
  * `declarations` holds each export's first name, its declaration and its file.

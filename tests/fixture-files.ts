@@ -26,7 +26,7 @@ function hasFixture(fixture: string, framework: string) {
  * the composition frameworks, so they're listed too, except for those.
  */
 function specsThatSkip(framework: string) {
-  const composition = ["react", "vue", "web"].includes(framework)
+  const composition = framework === "react"
   return specFixtures().flatMap(({ file, fixtures }) => {
     if (file.endsWith(".kitchen-sink.spec.ts")) {
       return composition ? [] : [file]
@@ -42,17 +42,15 @@ function specsThatSkip(framework: string) {
 }
 
 /**
- * The fixtures all five frameworks have, like "menu", for a spec that reads
+ * The fixtures React has, like "menu", for a spec that reads
  * each of them. Perf pages and the leak page are left out: they measure work,
- * with hundreds of components on a page.
+ * with hundreds of components on a page. Kitchen sinks load their own page.
  */
 function sharedFixtures() {
   return readdirSync(fixtureRoot).filter(
     (fixture) =>
-      !/-perf$|^leaks$/.test(fixture) &&
-      ["react", "vue", "web", "svelte", "solid"].every((framework) =>
-        hasFixture(fixture, framework)
-      )
+      !/-perf$|-kitchen-sink$|^leaks$/.test(fixture) &&
+      hasFixture(fixture, "react")
   )
 }
 

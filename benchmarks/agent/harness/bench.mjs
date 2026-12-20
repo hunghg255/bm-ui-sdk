@@ -15,16 +15,6 @@ const frameworks = {
     { screen: "react-ui-sdk", tools: "browser", library: "ui-sdk" },
     { screen: "react-ui-sdk", tools: "agent", library: "ui-sdk" },
   ],
-  vue: [
-    { screen: "vue-reka-ui", tools: "browser", library: "Reka UI" },
-    { screen: "vue-ui-sdk", tools: "browser", library: "ui-sdk" },
-    { screen: "vue-ui-sdk", tools: "agent", library: "ui-sdk" },
-  ],
-  svelte: [
-    { screen: "svelte-bits-ui", tools: "browser", library: "Bits UI" },
-    { screen: "svelte-ui-sdk", tools: "browser", library: "ui-sdk" },
-    { screen: "svelte-ui-sdk", tools: "agent", library: "ui-sdk" },
-  ],
 }
 
 const { values: flags } = parseArgs({

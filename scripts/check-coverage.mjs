@@ -7,21 +7,14 @@ const root = path.resolve(import.meta.dirname, "..")
 const at = (...parts) => path.join(root, ...parts)
 
 const specs = new Set(readdirSync(at("tests/specs")))
-const docsSpecs = new Set(readdirSync(at("tests/docs")))
 const unitTests = readdirSync(at("packages/core/test"))
 const leakFixture = readFileSync(
   at("apps/playground/src/fixtures/leaks/react.tsx"),
   "utf8"
 )
-const docsFrameworks = [
-  "react",
-  "vue",
-  "svelte",
-  "solid",
-  "web-components",
-  "angular",
-]
-const fixtureFrameworks = ["react", "vue", "web", "solid", "svelte", "angular"]
+// bm-ui-sdk: React only.
+const docsFrameworks = ["react"]
+const fixtureFrameworks = ["react"]
 
 const hasSpec = (name, kind) =>
   specs.has(kind ? `${name}.${kind}.spec.ts` : `${name}.spec.ts`)
@@ -51,7 +44,6 @@ const kinds = {
         at("apps/docs/content/docs", framework, "components", `${name}.mdx`)
       )
     ),
-  "docs-spec": (name) => docsSpecs.has(`${name}.spec.ts`),
 }
 
 const components = readdirSync(at("packages/core/src/components"))

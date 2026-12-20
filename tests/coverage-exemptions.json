@@ -72,9 +72,6 @@
   "listbox": {
     "leak": "todo"
   },
-  "menu": {
-    "docs-spec": "Covered by tests/docs/examples.spec.ts."
-  },
   "menubar": {
     "leak": "todo"
   },

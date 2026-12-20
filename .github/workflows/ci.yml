@@ -66,9 +66,8 @@ jobs:
       - name: Typecheck
         run: pnpm typecheck
 
-      # Each framework's own lint rules: oxlint, then ESLint for Vue and Svelte.
-      # Older errors are switched off per file in .oxlintrc.json and
-      # eslint-suppressions.json, so only new ones fail.
+      # React's lint rules and every other oxlint rule. Older errors are
+      # switched off per file in .oxlintrc.json, so only new ones fail.
       - name: Framework lint
         run: pnpm lint:idioms
 
@@ -124,29 +123,10 @@ jobs:
       - name: Bundle size
         run: pnpm size
 
-  # The web components built for pages without a bundler, loaded from another
-  # origin like the docs site serves them (tests/browser-build.config.ts).
-  browser-build:
-    name: Browser build
-    needs: plan
-    if: contains(fromJSON('["affected", "affected-engines", "main", "full"]'), needs.plan.outputs.suite)
-    runs-on: ubuntu-24.04
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-        with:
-          browsers: chromium
-
-      - name: Run browser build tests
-        run: pnpm test:browser-build
-
   # Each tier runs a different set of shards, so the matrix is built here.
   # Pull requests and pushes to main run the specs their changes can affect,
   # like `pnpm test:pr` (the affected jobs), since every push running
-  # the whole Chromium matrix spent the Actions budget. WebKit and Firefox (web
+  # the whole Chromium matrix spent the Actions budget. WebKit and Firefox (react
   # only) run nightly, and on pull requests with the engines label: adding it
   # runs them once, and each push to a labeled pull request adds them to the
   # affected specs. The weekly run is the full suite.
@@ -278,7 +258,7 @@ jobs:
         with:
           browsers: ${{ matrix.engine }}
 
-      # Chromium runs every framework project; the other engines run web.
+      # Chromium runs every project; the other engines run react.
       - name: Run Playwright
         working-directory: tests
         env:
@@ -286,7 +266,7 @@ jobs:
           PLAYWRIGHT_BLOB_OUTPUT_NAME: report-${{ matrix.engine }}-${{ matrix.shard }}.zip
         run: |
           if [ "${{ matrix.engine }}" = chromium ]; then
-            projects=(--project react --project vue --project web --project solid --project svelte --project angular --project "*-data" --project "*-ssr" --project "*-portal" --project "*-sheet")
+            projects=(--project react --project "*-data" --project "*-ssr" --project "*-portal" --project "*-sheet")
           else
             projects=(--project "*-${{ matrix.engine }}")
           fi
@@ -338,36 +318,6 @@ jobs:
           retention-days: 14
           overwrite: true
 
-  docs:
-    name: Docs tests
-    needs: plan
-    if: contains(fromJSON('["full", "nightly"]'), needs.plan.outputs.suite)
-    runs-on: ubuntu-24.04
-    # Every framework, about 950 tests: about half an hour on two workers, after
-    # the build.
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - uses: ./.github/actions/setup
-        with:
-          browsers: chromium
-
-      # The config's web server builds the examples and the docs, then serves the
-      # production build.
-      - name: Run docs tests
-        run: pnpm test:docs
-
-      - name: Upload HTML report
-        if: ${{ !cancelled() }}
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: docs-report
-          path: tests/playwright-report
-          retention-days: 14
-          overwrite: true
-
   # One check for the main ruleset to require, since the affected matrix names
   # its jobs by shard count. A label's run takes another name, so its result
   # can't stand in for the push's.
@@ -379,12 +329,10 @@ jobs:
       - check
       - unit
       - packages
-      - browser-build
       - affected-plan
       - affected
       - e2e
       - e2e-report
-      - docs
     runs-on: ubuntu-24.04
     timeout-minutes: 2
     steps:

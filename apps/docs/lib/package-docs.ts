@@ -1,11 +1,5 @@
 import { mkdir, rm, writeFile } from "node:fs/promises"
 import path from "node:path"
-import { componentsReference } from "./components-reference"
-import {
-  customElementsManifest,
-  describeElements,
-  htmlCustomData,
-} from "./custom-elements"
 import { frameworkIds, frameworks, type Framework } from "./frameworks"
 import { frameworkLlms } from "./llms"
 import { pageMarkdown, type LinkTarget } from "./page-markdown"
@@ -22,11 +16,6 @@ import { sectionMarkdown } from "./section-markdown"
 const packageFrameworks: Record<string, Framework | undefined> = {
   core: undefined,
   react: "react",
-  vue: "vue",
-  svelte: "svelte",
-  solid: "solid",
-  web: "web-components",
-  angular: "angular",
 }
 
 const guidesByFramework = new Map(
@@ -106,12 +95,8 @@ const frameworkFiles = (framework: Framework) => [
 function index(name: string, framework: Framework | undefined) {
   const core = docPage(["core"])!
   const agents = docPage(["agents"])!
-  const reference =
-    framework === "web-components"
-      ? ` [components.md](./components.md) has every component's composition, attributes and events in one file.`
-      : ""
   const llms = framework
-    ? `Start with [llms.txt](./llms.txt): how the components fit together, then an index of every component, in one file for an agent's context.${reference} Each page below has the rest.\n\n`
+    ? `Start with [llms.txt](./llms.txt): how the components fit together, then an index of every component, in one file for an agent's context. Each page below has the rest.\n\n`
     : `[llms.txt](./llms.txt) is the Core docs, the same as core.md, under the name agents look for.\n\n`
   const shared = `## Core and Agents
 
@@ -183,9 +168,8 @@ async function writePackageDocs(names = Object.keys(packageFrameworks)) {
       : await sectionMarkdown("core", (slugs, hash) =>
           linksFrom("llms.txt", framework)({ slugs, hash })
         )
-    if (framework)
     // Component and utility pages are in folders; guides keep every example styled.
-    {
+    if (framework) {
       for (const { page, file } of frameworkFiles(framework)) {
         files[file] = await pageMarkdown(
           page.file,
@@ -197,51 +181,12 @@ async function writePackageDocs(names = Object.keys(packageFrameworks)) {
         )
       }
     }
-    const described = name === "web" ? await describeElements() : undefined
-    if (described) {
-      files["components.md"] = await componentsReference(described.elements)
-    }
     for (const [file, text] of Object.entries(files)) {
       await mkdir(path.dirname(path.join(dir, file)), { recursive: true })
       await writeFile(path.join(dir, file), text)
     }
     console.log(`packages/${name}/docs: ${Object.keys(files).length} files`)
-    if (described) {
-      await writeElementsManifest(
-        path.join(repoRoot, "packages", name),
-        described
-      )
-    }
   }
 }
 
-/**
- * Writes the web package's `custom-elements.json`, which its package.json's
- * `customElements` points to, and `html-custom-data.json` for VS Code into
- * `dir`, and lists what has no description yet.
- */
-async function writeElementsManifest(
-  dir: string,
-  described?: Awaited<ReturnType<typeof describeElements>>
-) {
-  const { entries, elements, missing } = described ?? (await describeElements())
-  await writeFile(
-    path.join(dir, "custom-elements.json"),
-    `${JSON.stringify(customElementsManifest(elements, entries), null, 2)}\n`
-  )
-  await writeFile(
-    path.join(dir, "html-custom-data.json"),
-    `${JSON.stringify(htmlCustomData(elements), null, 2)}\n`
-  )
-  console.log(
-    `${path.relative(repoRoot, dir)}: custom-elements.json and html-custom-data.json, ${elements.length} elements`
-  )
-  if (missing.length) {
-    console.warn(
-      `Not described yet:\n${missing.map((item) => `  ${item}`).join("\n")}`
-    )
-  }
-  return { elements, missing }
-}
-
-export { packageFrameworks, writeElementsManifest, writePackageDocs }
+export { packageFrameworks, writePackageDocs }
