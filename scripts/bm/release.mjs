@@ -1,7 +1,7 @@
 // Builds and publishes bm-release.json's packages to npm from your own machine,
 // the same steps as .github/workflows/publish.yml. UPSTREAM.md ("Publishing")
 // lists the flags: --dry-run, --skip-checks, --tag.
-import { execFileSync, spawnSync } from "node:child_process"
+import { spawnSync } from "node:child_process"
 import {
   existsSync,
   readFileSync,
@@ -32,12 +32,24 @@ function step(title) {
   console.log(`\n▶ ${title}`)
 }
 
+// On Windows npm and pnpm are .cmd files, which Node runs only through a shell.
+const viaShell = (cmd) =>
+  process.platform === "win32" && cmd !== "git" && cmd !== "node"
+const quote = (arg) =>
+  /^[\w@./:=-]+$/.test(arg) ? arg : `"${arg.replaceAll('"', '\\"')}"`
+
+function exec(fn, cmd, args, options) {
+  return viaShell(cmd)
+    ? fn([cmd, ...args].map(quote).join(" "), {
+        cwd: root,
+        shell: true,
+        ...options,
+      })
+    : fn(cmd, args, { cwd: root, ...options })
+}
+
 function run(cmd, args, options = {}) {
-  const result = spawnSync(cmd, args, {
-    cwd: root,
-    stdio: "inherit",
-    ...options,
-  })
+  const result = exec(spawnSync, cmd, args, { stdio: "inherit", ...options })
   if (result.status !== 0) {
     console.error(`\n✖ ${cmd} ${args.join(" ")} failed.`)
     process.exit(result.status ?? 1)
@@ -45,12 +57,19 @@ function run(cmd, args, options = {}) {
 }
 
 function output(cmd, args, options = {}) {
-  return execFileSync(cmd, args, {
-    cwd: root,
+  const result = exec(spawnSync, cmd, args, {
     encoding: "utf8",
-    stdio: ["ignore", "pipe", "ignore"],
+    stdio: ["ignore", "pipe", "pipe"],
     ...options,
-  }).trim()
+  })
+  if (result.error || result.status !== 0) {
+    const error = new Error(
+      (result.error?.message ?? result.stderr ?? "").trim() ||
+        `${cmd} exited with ${result.status}`
+    )
+    throw error
+  }
+  return result.stdout.trim()
 }
 
 function fail(message) {
@@ -92,8 +111,10 @@ try {
     let user
     try {
       user = output("npm", ["whoami"], { env })
-    } catch {
-      fail("Not logged in to npm. Run `npm login`, or set NPM_TOKEN.")
+    } catch (error) {
+      fail(
+        `Not logged in to npm. Run \`npm login\`, or set NPM_TOKEN.\n  npm whoami: ${error.message.split("\n")[0]}`
+      )
     }
     console.log(`npm user: ${user}`)
   }
