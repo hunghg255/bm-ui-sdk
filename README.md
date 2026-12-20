@@ -13,7 +13,7 @@ Not affiliated with Vercel. Upstream's docs are at [ui-sdk.dev](https://ui-sdk.d
 | ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Base             | upstream `0.1.0-beta.24`, commit [`8285d344`](https://github.com/vercel-labs/ui/commit/8285d3442736d1a6d26a31c2f34d5672a5e254be)                            |
 | Packages         | `core` and `react` only; the Vue, Svelte, Solid, Web Components and Angular adapters are removed                                                            |
-| Build            | tsdown on Rolldown, declarations from TypeScript 7.1 (upstream: esbuild + tsc 5.9). Smaller app bundles, 3–5× faster builds                                 |
+| Build            | tsdown on Rolldown, declarations from TypeScript 7.1 (upstream: esbuild + tsc 5.9). 3–5× faster builds; app bundles the same size                           |
 | Lint and format  | oxlint and oxfmt (upstream: ESLint and Prettier)                                                                                                            |
 | Behavior changes | Checkbox and Switch render their hidden input only when they take part in a form, and take an author's `tabIndex`. See [BM-CHANGELOG.md](./BM-CHANGELOG.md) |
 

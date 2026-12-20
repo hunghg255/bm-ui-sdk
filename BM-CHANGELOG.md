@@ -17,11 +17,10 @@ Based on upstream `0.1.0-beta.24` (`8285d344`).
   control no longer fires native `input`/`change` events for a wrapping `<form>`
   and isn't reset by a form reset; pass `hiddenInput` if you need that.
 
-- **Smaller app bundles from `dist`.** Built with tsdown (Rolldown), which
-  points each import at the module that defines it instead of going through
-  barrel modules. Vite app importing one component, gzip: Button 18.5 → 12.0 KB,
-  Checkbox 23.1 → 17.0 KB, Tabs 26.0 → 21.3 KB, Dialog 37.3 → 33.5 KB,
-  Select 56.0 → 52.8 KB, Menu 48.0 → 44.8 KB.
+- **Built with tsdown (Rolldown).** App bundles come out the same size as
+  with upstream's npm build: in bm-ui, 46 components each built alone, gzip,
+  every one within 0.1 KB (total 1993.5 KB either way). An earlier note here
+  claimed smaller bundles; that compared against a different upstream build.
 
 ### Fixes
 
