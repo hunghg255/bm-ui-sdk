@@ -1,7 +1,7 @@
 {
   "$comment": "What scripts/bm/pack.mjs publishes. See UPSTREAM.md.",
   "prefix": "bm-ui-sdk-",
-  "version": "0.1.0-beta.24-bm.5",
+  "version": "0.1.0-beta.24-bm.6",
   "packages": ["core", "react"],
   "repository": "https://github.com/hunghg255/bm-ui-sdk"
 }

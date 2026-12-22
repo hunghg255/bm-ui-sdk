@@ -401,6 +401,9 @@ function resolveTarget(target: PopupFocusTarget, root: ParentNode) {
   return target
 }
 
+const connected = <T extends Node>(node: T | undefined) =>
+  node?.isConnected ? node : undefined
+
 function usable(el: HTMLElement) {
   return el.isConnected && !el.closest("[inert]")
 }
@@ -664,7 +667,7 @@ function createPopupLayer<
   let openedByKey = false
   let returnMode: ReturnMode = true
   let quiet = false
-  let before: HTMLElement | undefined
+  let before: WeakRef<HTMLElement> | undefined
   let tabbing = false
   // The caret in a contenteditable it opened from, which focus alone puts back at the start.
   let caret: ReturnType<typeof readCaret> | undefined
@@ -676,10 +679,11 @@ function createPopupLayer<
     take?: (target: HTMLElement) => boolean,
     strict?: boolean
   ) => HTMLElement | undefined = () => undefined
-  // Neighbours are held weakly, since the trigger's can be the content, which
-  // they'd keep in memory once it unmounts. One that's gone was out of the page.
+  // Elements are held weakly, here and in `before`, since any one keeps its
+  // whole tree in memory once it unmounts, like the table of a row's trigger or
+  // the popup's content. One that's gone was out of the page.
   let path: {
-    node: Element
+    node: WeakRef<Element>
     next: WeakRef<Element> | null
     previous: WeakRef<Element> | null
   }[] = []
@@ -702,7 +706,7 @@ function createPopupLayer<
   )
 
   function openedFrom(focused: HTMLElement | undefined) {
-    before = focused
+    before = focused && new WeakRef(focused)
     const selection = focused?.isContentEditable
       ? focused.ownerDocument.getSelection()
       : null
@@ -710,9 +714,10 @@ function createPopupLayer<
       selection?.rangeCount && focused!.contains(selection.anchorNode)
         ? readCaret(selection)
         : undefined
-    const openerLayer = before && findLayer(before)
-    const openerTarget = openerLayer ? undefined : lastClosed()
-    upstream = openerLayer?.returnTarget ?? (() => openerTarget)
+    const openerLayer = focused && findLayer(focused)
+    const closed = openerLayer ? undefined : lastClosed()
+    const openerTarget = closed && new WeakRef(closed)
+    upstream = openerLayer?.returnTarget ?? (() => openerTarget?.deref())
   }
 
   let wasOpen = store.get().open
@@ -749,13 +754,14 @@ function createPopupLayer<
       // opened it from where focus was, unless that was a popup that just
       // closed, like the last menu of a menubar.
       const trigger = returnTrigger()
+      const focused = before?.deref()
       openedWithoutTrigger =
         opener === "imperative" ||
         (openedByKey &&
-          !!before &&
-          !findLayer(before) &&
+          !!focused &&
+          !findLayer(focused) &&
           !lastClosed() &&
-          !(trigger && composedContains(trigger, before)))
+          !(trigger && composedContains(trigger, focused)))
       const exiting = !!shown
       store.set({ mounted: true } as Partial<State>)
       // Reopened while animating out, it attaches again: the close already let
@@ -887,8 +893,20 @@ function createPopupLayer<
     const inherited = () => from(take, strict)
     const nearby = () => neighbour(el, strict)
     return openedWithoutTrigger
-      ? [() => before, inherited, returnTrigger, nearby, options.trigger]
-      : [returnTrigger, () => before, inherited, nearby, options.trigger]
+      ? [
+          () => before?.deref(),
+          inherited,
+          returnTrigger,
+          nearby,
+          options.trigger,
+        ]
+      : [
+          returnTrigger,
+          () => before?.deref(),
+          inherited,
+          nearby,
+          options.trigger,
+        ]
   }
 
   // A popup opened from this one returns here after this one closed, trying
@@ -912,13 +930,13 @@ function createPopupLayer<
 
   // With `strict`, what took the place of a trigger that left isn't a neighbour.
   function neighbour(el: HTMLElement | undefined, strict = false) {
-    const trigger = path[0]?.node
+    const trigger = path[0]?.node.deref()
     // A trigger still in the page that can't take focus, like one disabled while
     // it was open, hands focus to what follows it, as one that left does. One
     // inside the popup, like an input a sheet moves into its header, isn't one.
     if (trigger?.isConnected && !el?.contains(trigger)) {
       for (const node of [
-        ...path.slice(1).map((step) => step.node),
+        ...path.slice(1).flatMap((step) => step.node.deref() ?? []),
         trigger.ownerDocument!.body,
       ]) {
         const list = tabbables(node as Element).filter(
@@ -936,7 +954,9 @@ function createPopupLayer<
       return
     }
     const index = path.findIndex(
-      (step, i) => !step.node.isConnected && path[i + 1]?.node.isConnected
+      (step, i) =>
+        !step.node.deref()?.isConnected &&
+        path[i + 1]?.node.deref()?.isConnected
     )
     if (index === -1) {
       return
@@ -944,7 +964,7 @@ function createPopupLayer<
     const step = path[index]
     const next = step.next?.deref()
     const previous = step.previous?.deref()
-    const parent = path[index + 1].node
+    const parent = path[index + 1].node.deref()!
     const inPlace = (sibling: Element | undefined): sibling is Element =>
       !!sibling?.isConnected && sibling.parentNode === parent
     const closed = inPlace(next)
@@ -964,8 +984,10 @@ function createPopupLayer<
         ? (candidate: Node) =>
             isAfter(previous, candidate) && !previous.contains(candidate)
         : (candidate: Node) => from(parent, candidate)
-    for (const { node } of path.slice(index + 1)) {
-      const list = tabbables(node as Element).filter(
+    for (const node of path
+      .slice(index + 1)
+      .flatMap((step) => step.node.deref() ?? [])) {
+      const list = tabbables(node).filter(
         (candidate) => !el?.contains(candidate)
       )
       const prior = inPlace(previous)
@@ -1002,7 +1024,7 @@ function createPopupLayer<
       // A caret the app placed in it while open wins over the saved one.
       const selection = target.ownerDocument.getSelection()
       const kept =
-        range && target === before
+        range && target === before?.deref()
           ? selection?.rangeCount && target.contains(selection.anchorNode)
             ? readCaret(selection)
             : range
@@ -1182,7 +1204,7 @@ function createPopupLayer<
     // like Svelte's, leave with it. Without a trigger, what had focus stands in.
     // Content that binds again after either is gone keeps the way to where it was.
     const returnsTo =
-      returnTrigger() ?? (!trigger && before?.isConnected ? before : undefined)
+      returnTrigger() ?? (!trigger ? connected(before?.deref()) : undefined)
     if (returnsTo || !trigger) {
       path = []
     }
@@ -1194,7 +1216,7 @@ function createPopupLayer<
       const { nextElementSibling: next, previousElementSibling: previous } =
         node
       path.push({
-        node,
+        node: new WeakRef(node),
         next: next && new WeakRef(next),
         previous: previous && new WeakRef(previous),
       })
@@ -1637,8 +1659,7 @@ function createPopupLayer<
       return
     }
     // Without a trigger, Tab goes on from what had focus, where focus returns.
-    const trigger =
-      options.trigger() ?? (before?.isConnected ? before : undefined)
+    const trigger = options.trigger() ?? connected(before?.deref())
     if (!trigger) {
       return
     }

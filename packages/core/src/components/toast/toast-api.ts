@@ -134,8 +134,13 @@ function toastRegionApiBody(
   const held = new Set<string>()
   // The toast of each button with a pending or failed state, by part key.
   const buttonToasts = new Map<string, string>()
-  // Where focus was before it came into the region, to go back to.
-  let returnTarget: HTMLElement | null = null
+  // Where focus was before it came into the region, to go back to. Held weakly,
+  // since the region outlives the page it was on, which it'd keep in memory.
+  let cameFrom: WeakRef<HTMLElement> | null = null
+  const returnTarget = () => {
+    const target = cameFrom?.deref()
+    return target?.isConnected ? target : undefined
+  }
   let enteredByShortcut = false
 
   const close = (toastId: string, reason: ToastDismissReason, event?: Event) =>
@@ -311,8 +316,9 @@ function toastRegionApiBody(
     const open = elements(context, "root")
       .filter(({ el, key }) => el === closing || !findItem(items, key)?.leaving)
       .map(({ el }) => el)
-    const fallback = returnTarget?.isConnected ? returnTarget : undefined
-    focusAfterClose(open, closing, fallback)?.focus({ preventScroll: true })
+    focusAfterClose(open, closing, returnTarget())?.focus({
+      preventScroll: true,
+    })
   }
 
   function layout() {
@@ -408,7 +414,7 @@ function toastRegionApiBody(
     if (!first) {
       return false
     }
-    returnTarget = active
+    cameFrom = active && new WeakRef(active)
     enteredByShortcut = true
     first.el.focus({ preventScroll: true })
     return true
@@ -416,9 +422,7 @@ function toastRegionApiBody(
 
   function returnFocus() {
     enteredByShortcut = false
-    if (returnTarget?.isConnected) {
-      returnTarget.focus({ preventScroll: true })
-    }
+    returnTarget()?.focus({ preventScroll: true })
   }
 
   const pause = (reason: ToastPauseReason) => timers.pause(reason)
@@ -460,7 +464,7 @@ function toastRegionApiBody(
         },
         focus: (focused, from) => {
           if (focused && !store.get().focused && from) {
-            returnTarget = from
+            cameFrom = new WeakRef(from)
           }
           if (!focused) {
             enteredByShortcut = false
@@ -522,7 +526,7 @@ function toastRegionApiBody(
     }
     const stops = tabbables(region)
     const edge = event.shiftKey ? stops[0] : stops.at(-1)
-    if (event.target !== edge || !returnTarget?.isConnected) {
+    if (event.target !== edge || !returnTarget()) {
       return
     }
     event.preventDefault()
