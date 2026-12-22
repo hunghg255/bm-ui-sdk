@@ -128,7 +128,7 @@ if (uninstalled.length) {
 // Resolved, since TypeScript reports files by their real path.
 const app = realpathSync(mkdtempSync(path.join(tmpdir(), "ui-sdk-packages-")))
 // TypeScript's messages name files by their path in the app too.
-const escapedApp = app.replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")
+const escapedApp = slashed(app).replace(/[\\^$.*+?()[\]{}|]/g, "\\$&")
 const appPaths = new RegExp(`${escapedApp}/[^'"\\s]+`, "g")
 let errorCount = 0
 let missingCount = 0
@@ -180,12 +180,13 @@ function install(name) {
   )
   const target = path.join(app, "node_modules", packageName)
   mkdirSync(target, { recursive: true })
-  // Relative, since GNU tar (Git for Windows') reads D:\... as a remote host.
+  // Run in the target with a relative path: GNU tar (Git for Windows') reads
+  // D:\... as a remote host in -f, and can't open it in -C.
   const tarball = path.resolve(packageDir, output.trim().split("\n").at(-1))
   execFileSync(
     "tar",
-    ["-xzf", path.basename(tarball), "-C", target, "--strip-components=1"],
-    { cwd: path.dirname(tarball) }
+    ["-xzf", slashed(path.relative(target, tarball)), "--strip-components=1"],
+    { cwd: target }
   )
   return JSON.parse(readFileSync(path.join(target, "package.json"), "utf8"))
 }
@@ -442,13 +443,15 @@ function typecheckTool(file) {
     toolOptions,
     app
   )
-  const ours = path.join(app, "node_modules/@ui-sdk/")
+  const ours = slashed(path.join(app, "node_modules/@ui-sdk/"))
   return [
     ...errors,
     ...ts.getPreEmitDiagnostics(ts.createProgram([file], options)),
   ].filter(
     ({ file: source }) =>
-      !source || source.fileName === file || source.fileName.startsWith(ours)
+      !source ||
+      source.fileName === slashed(file) ||
+      source.fileName.startsWith(ours)
   )
 }
 
@@ -468,7 +471,7 @@ function describe(diagnostic) {
 // Where a file is in the repo: a packed file is the one in `packages/<name>`,
 // and a copied consumer the one in `scripts/package-consumers`.
 function repoPath(file) {
-  const inApp = path.relative(app, file)
+  const inApp = slashed(path.relative(app, file))
   if (inApp.startsWith("..")) {
     return path.relative(root, file)
   }
@@ -480,6 +483,11 @@ function repoPath(file) {
     return `${inApp} (generated)`
   }
   return path.join(path.relative(root, consumersDir), inApp)
+}
+
+// With forward slashes, as TypeScript and tar write paths on Windows too.
+function slashed(file) {
+  return file.replaceAll(path.sep, "/")
 }
 
 function count(amount, noun) {
