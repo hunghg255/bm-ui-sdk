@@ -3,6 +3,17 @@
 Changes this fork makes on top of upstream UI SDK. Upstream's own changes are in
 `packages/*/CHANGELOG.md`. Versions are `<upstream version>-bm.<n>`.
 
+## 0.1.0-beta.24-bm.6
+
+### Fixes
+
+- **A closed popup no longer keeps the page it opened from in memory** (Popover,
+  Dialog, Drawer, Menu, Select, Tooltip and Hover Card). One that outlives its
+  page, like a dialog a layout keeps mounted, held its trigger, what had focus
+  and all their ancestors until its next open. They're held weakly now. Focus
+  returns as before, including to the next row when the trigger's row leaves.
+- **A toast region no longer keeps the page focus came from in memory.**
+
 ## 0.1.0-beta.24-bm.5
 
 No code changes since bm.4.

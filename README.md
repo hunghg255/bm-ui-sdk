@@ -31,8 +31,8 @@ both to the same version:
 ```json
 {
   "dependencies": {
-    "bm-ui-sdk-core": "0.1.0-beta.24-bm.5",
-    "bm-ui-sdk-react": "0.1.0-beta.24-bm.5"
+    "bm-ui-sdk-core": "0.1.0-beta.24-bm.6",
+    "bm-ui-sdk-react": "0.1.0-beta.24-bm.6"
   }
 }
 ```
