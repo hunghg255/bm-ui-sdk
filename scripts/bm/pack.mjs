@@ -46,11 +46,8 @@ if (!skipBuild) {
     console.log(`build ${name}`)
     run("pnpm", ["build"], path.join(root, "packages", name))
   }
-  try {
-    run("node", ["scripts/package-docs.mjs", ...packages], root)
-  } catch {
-    console.warn("package docs failed: packing without docs/")
-  }
+  console.log("package docs")
+  run("node", ["scripts/package-docs.mjs", ...packages], root)
 }
 
 const rename = (spec) =>

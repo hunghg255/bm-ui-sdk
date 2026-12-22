@@ -1,3 +1,4 @@
+import path from "node:path"
 import { pageMarkdown } from "./page-markdown"
 import { type DocPage, docPages } from "./pages"
 import { sharedSections } from "./sections"
@@ -11,7 +12,7 @@ import { sharedSections } from "./sections"
 function withFolders(folder: string): DocPage[] {
   const depth = folder.split("/").length
   return docPages(folder).flatMap((page) =>
-    page.slugs.length > depth && page.file.endsWith("/index.mdx")
+    page.slugs.length > depth && path.basename(page.file) === "index.mdx"
       ? withFolders(page.slugs.join("/"))
       : [page]
   )

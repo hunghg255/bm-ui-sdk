@@ -74,12 +74,13 @@ function coreExports() {
       const from = declaration
         ? path
             .relative(coreSource, declaration.getSourceFile().fileName)
+            .replaceAll(path.sep, "/")
             .replace(/^(foundation|components)\//, "")
         : ""
       const isType = !(target.flags & ts.SymbolFlags.Value)
       return {
         name: symbol.name,
-        layer: from.includes(path.sep) ? from.split(path.sep)[0] : "kernel",
+        layer: from.includes("/") ? from.split("/")[0] : "kernel",
         signature: isType
           ? typeSignature(symbol.name, declaration)
           : callSignature(symbol.name, target, checker),

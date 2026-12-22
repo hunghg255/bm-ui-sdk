@@ -95,6 +95,15 @@ try {
       "The working tree has changes. Commit or stash them, so what's published is a commit."
     )
   }
+  // Git for Windows checked out CRLF before .gitattributes asked for LF, and
+  // the docs generator reads LF. A pull leaves unchanged files as they were.
+  if (
+    /^i\/lf\s+w\/(crlf|mixed)\s/m.test(output("git", ["ls-files", "--eol"]))
+  ) {
+    fail(
+      "Files are checked out with CRLF line endings. Check them out again with LF:\n  git rm -rq --cached . && git reset --hard"
+    )
+  }
   if (!flags["dry-run"]) {
     let user
     try {
