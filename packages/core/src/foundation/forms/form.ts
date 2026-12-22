@@ -651,6 +651,9 @@ function labelsOf(el: HTMLElement) {
   return labels.sort(documentOrder)
 }
 
+// The aria-labelledby value labelledBy wrote on an element, across its binds.
+const ownLabelledBy = new WeakMap<HTMLElement, string>()
+
 // Points aria-labelledby at labels, unless the element is named some other way.
 // `watch` is where focus arriving refreshes it, the element itself by default.
 function labelledBy(
@@ -658,8 +661,15 @@ function labelledBy(
   findLabels: () => HTMLElement[],
   watch: HTMLElement = el
 ) {
-  let written: string | undefined
+  // Kept on the element, not the bind, so a rebind (StrictMode, <Activity>
+  // showing it again) still owns the value an earlier bind wrote.
+  let written = ownLabelledBy.get(el)
+  let live = true
   const update = () => {
+    if (!live) {
+      return
+    }
+    written = ownLabelledBy.get(el)
     const current = el.getAttribute("aria-labelledby")
     if (current !== null && current !== written) {
       return
@@ -669,6 +679,7 @@ function labelledBy(
         el.removeAttribute("aria-labelledby")
       }
       written = undefined
+      ownLabelledBy.delete(el)
       return
     }
     const labels = findLabels()
@@ -683,9 +694,11 @@ function labelledBy(
         el.removeAttribute("aria-labelledby")
       }
       written = undefined
+      ownLabelledBy.delete(el)
       return
     }
     written = ids
+    ownLabelledBy.set(el, ids)
     if (current !== ids) {
       el.setAttribute("aria-labelledby", ids)
     }
@@ -693,7 +706,10 @@ function labelledBy(
   // Labels after the element connect after it.
   queueMicrotask(update)
   watch.addEventListener("focusin", update)
-  return () => watch.removeEventListener("focusin", update)
+  return () => {
+    live = false
+    watch.removeEventListener("focusin", update)
+  }
 }
 
 // Text typed before the page's script ran goes in as typing. A field can show more

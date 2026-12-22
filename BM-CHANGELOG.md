@@ -3,6 +3,22 @@
 Changes this fork makes on top of upstream UI SDK. Upstream's own changes are in
 `packages/*/CHANGELOG.md`. Versions are `<upstream version>-bm.<n>`.
 
+## 0.1.0-beta.24-bm.4
+
+### Fixes
+
+Found by running the React tests under StrictMode, following
+[react-tla](https://github.com/kitten/react-tla)'s rule that an effect must
+survive setup → cleanup → setup:
+
+- **A group or control named by its label or legend** (a radio or checkbox
+  group in a field set, a form-associated control, a native input's control)
+  kept the legend's or label's `aria-labelledby` for good once its part
+  rebound, so a later `aria-label` or label change was ignored. This happened
+  under StrictMode and, in production, whenever `<Activity>` showed it again.
+  The value it wrote now belongs to the element across binds, and a cleaned-up
+  bind's pending update no longer runs.
+
 ## 0.1.0-beta.24-bm.3
 
 ### Performance
