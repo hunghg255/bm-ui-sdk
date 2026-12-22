@@ -124,17 +124,17 @@ Pushing a `bm-v<version>` tag publishes to npm (`.github/workflows/publish.yml`,
 with the `NPM_TOKEN` secret):
 
 ```bash
-# 1. Set "version" in bm-release.json, like 0.1.0-beta.24-bm.5, and note it in BM-CHANGELOG.md.
-git commit -am "Release 0.1.0-beta.24-bm.5" && git push origin main
+# 1. Set "version" in bm-release.json, like 0.1.0-beta.24-bm.6, and note it in BM-CHANGELOG.md.
+git commit -am "Release 0.1.0-beta.24-bm.6" && git push origin main
 # 2. Tag that commit and push the tag.
-git tag -a bm-v0.1.0-beta.24-bm.5 -m "Release 0.1.0-beta.24-bm.5"
-git push origin bm-v0.1.0-beta.24-bm.5
+git tag -a bm-v0.1.0-beta.24-bm.6 -m "Release 0.1.0-beta.24-bm.6"
+git push origin bm-v0.1.0-beta.24-bm.6
 ```
 
 The workflow checks the tag names bm-release.json's version, typechecks and
 tests core and react, packs (`node scripts/bm/pack.mjs`), runs
 `pnpm check:packages`, then publishes core and then react. A version with a
-`-`, like `-bm.5`, goes to npm's `beta` tag, one without to `latest`. A
+`-`, like `-bm.6`, goes to npm's `beta` tag, one without to `latest`. A
 version already on npm is skipped, so a failed run can be re-run.
 
 `NPM_TOKEN` must be an npm automation (or granular) token that can publish new
@@ -160,8 +160,8 @@ In bm-ui, set both packages to the new version (bm-ui imports
 `bm-ui-sdk-core` and `bm-ui-sdk-react` by those names):
 
 ```json
-"bm-ui-sdk-core": "0.1.0-beta.24-bm.4",
-"bm-ui-sdk-react": "0.1.0-beta.24-bm.4"
+"bm-ui-sdk-core": "0.1.0-beta.24-bm.5",
+"bm-ui-sdk-react": "0.1.0-beta.24-bm.5"
 ```
 
 pnpm 12 refuses packages published less than a day ago (`minimumReleaseAge`),
