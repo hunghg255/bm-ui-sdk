@@ -136,7 +136,8 @@ try {
   for (const peer of peers) {
     const link = path.join(app, "node_modules", peer)
     mkdirSync(path.dirname(link), { recursive: true })
-    symlinkSync(path.join(root, "node_modules", peer), link, "dir")
+    // A junction needs no admin rights or Developer Mode on Windows; elsewhere the type is ignored.
+    symlinkSync(path.join(root, "node_modules", peer), link, "junction")
   }
   // Every package goes in first, since each one's declarations and
   // consumers can import any other.
