@@ -3,6 +3,16 @@
 Changes this fork makes on top of upstream UI SDK. Upstream's own changes are in
 `packages/*/CHANGELOG.md`. Versions are `<upstream version>-bm.<n>`.
 
+## 0.1.0-beta.24-bm.5
+
+No code changes since bm.4.
+
+### Fixes
+
+- **Both packages ship their `docs/` again.** bm.4 was packed on Windows, where
+  the docs generator failed and the pack went on without them.
+- Text files, like the CSS, README and LICENSE, have LF line endings again.
+
 ## 0.1.0-beta.24-bm.4
 
 ### Fixes
