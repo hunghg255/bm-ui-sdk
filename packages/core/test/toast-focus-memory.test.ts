@@ -14,7 +14,7 @@ const task = () => new Promise((resolve) => setTimeout(resolve))
 // The region lives as long as the app, while the page focus came from leaves.
 test("a toast region lets go of the page focus came from", async () => {
   const toaster = createToaster({ overlays: createOverlays() })
-  const instance = toastRegion({ toaster })
+  const instance = toastRegion({ id: "toasts", toaster })
   const region = document.body.appendChild(document.createElement("div"))
   const unbind = bind(instance.part("region"), region)
   const inside = region.appendChild(document.createElement("button"))
